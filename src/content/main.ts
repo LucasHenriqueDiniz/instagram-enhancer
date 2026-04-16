@@ -2100,37 +2100,52 @@ function hideSponsored(): void {
       return isRepostIcon(svg as SVGElement);
     });
 
+    console.log(`${LOG} [Repost] Article is reel: ${isReel}, found ${allRepostSvgs.length} repost SVGs`);
+
     for (const svg of allRepostSvgs) {
       // Skip if in section (posts action bar)
       if (svg.closest("section")) {
+        console.log(`${LOG} [Repost] SVG is in section, skipping`);
         continue;
       }
 
       // For reels, explicitly look for absolutely positioned elements
       if (isReel) {
         let element = svg.parentElement as HTMLElement | null;
-        while (element && element !== article) {
+        let depth = 0;
+        while (element && element !== article && depth < 10) {
           const computedStyle = window.getComputedStyle(element);
           const position = computedStyle.position;
 
+          console.log(`${LOG} [Repost] Reel depth ${depth}: tag=${element.tagName}, position=${position}`);
+
           // Check for absolute or fixed positioning (indicates floating overlay)
           if (position === "absolute" || position === "fixed") {
+            console.log(`${LOG} [Repost] Found absolutely positioned element at depth ${depth}`);
             return element;
           }
 
           element = element.parentElement as HTMLElement | null;
+          depth++;
         }
         // If no absolutely positioned element found, it might still be a floating button
         // Check if it's wrapped in a button-like container
         const wrapper = svg.closest("div[role='button'], button, [tabindex]") as HTMLElement | null;
-        if (wrapper) return wrapper;
+        if (wrapper) {
+          console.log(`${LOG} [Repost] Found wrapper (button-like) for Reel`);
+          return wrapper;
+        }
       }
 
       // Fallback for posts without section
       const wrapper = svg.closest("div[role='button'], button, [tabindex]") as HTMLElement | null;
-      if (wrapper) return wrapper;
+      if (wrapper) {
+        console.log(`${LOG} [Repost] Found wrapper (fallback)`);
+        return wrapper;
+      }
     }
 
+    console.log(`${LOG} [Repost] No floating repost container found`);
     return null;
   }
 
