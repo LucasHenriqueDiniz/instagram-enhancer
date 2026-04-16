@@ -264,9 +264,16 @@ async function getStoryUrlFromInfoApi(): Promise<string | null> {
 }
 
 function iconMarkup(name: "download" | "open" | "play" | "pause" | "fullscreen", size: number): string {
-  // Try to load from external SVG files, but use inline SVGs as fallback
-  // The external SVG approach is more reliable than the mask-image approach
-  
+  try {
+    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) {
+      const src = chrome.runtime.getURL(`assets/icons/${name}.svg`);
+      return `<span aria-hidden="true" style="display:block;width:${size}px;height:${size}px;background-color:currentColor;-webkit-mask:url('${src}') center/contain no-repeat;mask:url('${src}') center/contain no-repeat;"></span>`;
+    }
+  } catch (error) {
+    console.warn(`${LOG} Failed to load icon ${name}:`, error);
+    // fallback below
+  }
+
   if (name === "play") {
     return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
   }

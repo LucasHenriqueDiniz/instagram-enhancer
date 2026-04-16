@@ -4,8 +4,13 @@
   "description": "__MSG_extDescription__",
   "version": "1.0.0",
   "default_locale": "en",
-  "permissions": ["storage", "tabs"],
-  "host_permissions": ["https://rewards.hypixel.net/*"],
+  "permissions": ["storage", "tabs", "downloads"],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://*.cdninstagram.com/*",
+    "https://*.fbcdn.net/*",
+    "https://i.instagram.com/*"
+  ],
   "icons": {
     "16": "assets/icons/icon16.png",
     "32": "assets/icons/icon32.png",
@@ -26,9 +31,20 @@
   "options_page": "options.html",
   "content_scripts": [
     {
-      "matches": ["https://rewards.hypixel.net/claim-reward/*"],
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["dist/content/preload.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
       "js": ["dist/content/main.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "web_accessible_resources": [
+     {
+       "resources": ["assets/icons/*.svg", "src/assets/css/*.css", "src/assets/css/fonts/*.css", "dist/content/no-pause-page.js"],
+       "matches": ["https://www.instagram.com/*"]
+     }
+    ]
 }
