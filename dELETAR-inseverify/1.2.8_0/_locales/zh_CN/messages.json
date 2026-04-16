@@ -1,0 +1,20 @@
+{
+   "description": {
+      "message": "這個擴展比Instagram的移動版更好！ 在瀏覽器中查看和上傳IG Story和其他功能。"
+   },
+   "name": {
+      "message": "InSaverify | Web for Instagram"
+   },
+   "rateDialogDesc": {
+      "message": "Please rate us! It is very important for us! Thank you:)"
+   },
+   "rateDialogNo": {
+      "message": "Maybe next time"
+   },
+   "rateDialogTitle": {
+      "message": "Our extension is useful for you?"
+   },
+   "rateDialogYes": {
+      "message": "Yes, of course"
+   }
+}

@@ -1,0 +1,20 @@
+{
+   "description": {
+      "message": "Baixe fotos, vídeos e histórias do Instagram do Instagram. Downloader do Instagram, downloader para Instagram. Baixe do instagram"
+   },
+   "name": {
+      "message": "InSaverify | Web for Instagram"
+   },
+   "rateDialogDesc": {
+      "message": "Please rate us! It is very important for us! Thank you:)"
+   },
+   "rateDialogNo": {
+      "message": "Maybe next time"
+   },
+   "rateDialogTitle": {
+      "message": "Our extension is useful for you?"
+   },
+   "rateDialogYes": {
+      "message": "Yes, of course"
+   }
+}

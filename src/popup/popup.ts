@@ -594,33 +594,27 @@ async function render(): Promise<void> {
 }
 
 function setupThemeSelector(settings: Settings): void {
-  const themeButtons = document.querySelectorAll<HTMLButtonElement>(".theme-btn");
-  
-  // Set active button based on current theme
-  const updateActiveButton = () => {
-    themeButtons.forEach((btn) => {
-      const isActive = btn.dataset.theme === settings.uiTheme;
-      btn.classList.toggle("active", isActive);
-    });
-    applyTheme(settings.uiTheme);
-  };
-  
-  // Setup click handlers
-  themeButtons.forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const theme = btn.dataset.theme as Settings["uiTheme"];
-      await patchSettings({ uiTheme: theme });
-      settings.uiTheme = theme;
-      updateActiveButton();
-    });
+  const themeSelect = document.getElementById("themeSelect") as HTMLSelectElement;
+  if (!themeSelect) return;
+
+  // Set initial value
+  themeSelect.value = settings.uiTheme;
+
+  // Listen for changes
+  themeSelect.addEventListener("change", async () => {
+    const theme = themeSelect.value as Settings["uiTheme"];
+    await patchSettings({ uiTheme: theme });
+    settings.uiTheme = theme;
+    applyTheme(theme);
   });
-  
-  updateActiveButton();
+
+  // Apply theme on load
+  applyTheme(settings.uiTheme);
 }
 
 function applyTheme(theme: Settings["uiTheme"]): void {
   const root = document.documentElement;
-  
+
   if (theme === "light") {
     root.style.colorScheme = "light";
     root.classList.remove("dark-mode");

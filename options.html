@@ -3,146 +3,721 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-i18n="optionsTitle">Hypixel Daily Skip - Options</title>
+    <title data-i18n="optionsTitle">Instagram Enhancer — Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #f4f8f4;
+        --bg: #f2ede8;
         --card: #ffffff;
-        --text: #152117;
-        --muted: #5d6d60;
-        --accent: #19733d;
-        --border: #d8e6d9;
+        --text: #1a1614;
+        --muted: #7a6f68;
+        --accent: #d4521e;
+        --accent-2: #e8784a;
+        --accent-soft: #fbeee8;
+        --accent-border: #f0c4ae;
+        --border: #e4dbd2;
+        --border-soft: #ede7e0;
+        --surface: #faf7f4;
+        --green: #2d7a4f;
+        --green-soft: #e8f5ee;
+        --shadow: 0 1px 3px rgba(50,25,5,0.05), 0 8px 24px rgba(50,25,5,0.06);
       }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
       body {
-        margin: 0;
-        padding: 22px;
-        background: linear-gradient(180deg, #edf8f0 0%, var(--bg) 100%);
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg);
         color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        min-height: 100vh;
       }
-      .container {
-        max-width: 700px;
+
+      /* ── Layout ── */
+      .layout {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 100vh;
+        max-width: 900px;
         margin: 0 auto;
+        gap: 0;
       }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 18px;
-      }
-      h1 {
-        margin-top: 0;
-      }
-      .row {
+
+      /* ── Sidebar ── */
+      .sidebar {
+        padding: 28px 0 28px 24px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
         display: flex;
-        justify-content: space-between;
+        flex-direction: column;
+      }
+
+      .brand {
+        display: flex;
         align-items: center;
         gap: 10px;
-        padding: 10px 0;
-        border-bottom: 1px solid #eef4ee;
+        margin-bottom: 32px;
       }
-      .row:last-child {
-        border-bottom: 0;
+      .logo {
+        width: 38px; height: 38px;
+        background: linear-gradient(135deg, #d4521e 0%, #e8784a 50%, #f0a070 100%);
+        border-radius: 11px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(212,82,30,0.3);
       }
-      .label {
+      .logo svg { width: 20px; height: 20px; fill: white; }
+      .brand-text {}
+      .brand-name {
+        font-size: 14px;
         font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.01em;
+      }
+      .brand-sub {
+        font-size: 10.5px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+      }
+
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+      }
+
+      .nav-section {
+        font-size: 9.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        padding: 10px 12px 5px;
+      }
+
+      .tab-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        padding: 9px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s, color 0.15s;
+        width: 100%;
+      }
+      .tab-btn svg {
+        width: 15px; height: 15px;
+        flex-shrink: 0;
+        opacity: 0.6;
+        transition: opacity 0.15s;
+      }
+      .tab-btn:hover:not(.active) { background: rgba(0,0,0,0.04); color: var(--text); }
+      .tab-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .tab-btn.active svg { opacity: 1; }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 20px;
+        font-size: 11px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+      }
+
+      /* ── Main content ── */
+      .main {
+        padding: 28px 28px 28px 20px;
+      }
+
+      .panel { display: none; }
+      .panel.active { display: block; }
+
+      .panel-header {
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.02em;
+        margin-bottom: 4px;
+      }
+      .panel-desc {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* ── Settings card ── */
+      .settings-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        margin-bottom: 16px;
+      }
+      .card-section-title {
+        padding: 12px 18px 10px;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        background: var(--surface);
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-soft);
+        transition: background 0.1s;
+      }
+      .row:last-child { border-bottom: none; }
+      .row:hover { background: var(--surface); }
+
+      .label-wrap { flex: 1; }
+      .label {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text);
       }
       .desc {
+        font-size: 12px;
         color: var(--muted);
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+
+      /* ── Checkbox (options page uses plain checkboxes, styled) ── */
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 40px; height: 22px;
+        border-radius: 99px;
+        background: #ddd7d0;
+        cursor: pointer;
+        position: relative;
+        flex-shrink: 0;
+        transition: background 0.2s;
+        outline: none;
+        border: none;
+      }
+      input[type="checkbox"]:before {
+        content: "";
+        position: absolute;
+        width: 16px; height: 16px;
+        left: 3px; top: 3px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      }
+      input[type="checkbox"]:checked {
+        background: var(--accent);
+      }
+      input[type="checkbox"]:checked:before {
+        transform: translateX(18px);
+      }
+
+      /* ── Select & number inputs ── */
+      select, input[type="number"], input[type="text"] {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: var(--card);
+        color: var(--text);
+        font-size: 13px;
+        font-family: 'DM Sans', sans-serif;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      select { min-width: 180px; }
+      input[type="number"] { width: 130px; font-family: 'DM Mono', monospace; }
+      select:focus, input[type="number"]:focus, input[type="text"]:focus {
+        border-color: var(--accent);
+      }
+
+      /* ── Risk box ── */
+      .risk-box {
+        background: #fff8f5;
+        border: 1px solid var(--accent-border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+      }
+      .risk-header {
+        padding: 12px 18px;
+        background: #fff0ea;
+        border-bottom: 1px solid var(--accent-border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .risk-icon {
+        width: 24px; height: 24px;
+        background: #fde7dc;
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
         font-size: 13px;
       }
-      input[type="text"] {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 9px;
+      .risk-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #a83a10;
       }
-      select {
-        padding: 8px;
-        border-radius: 6px;
-        border: 1px solid var(--border);
-      }
+      .risk-box .row { background: transparent; }
+      .risk-box .row:hover { background: rgba(212,82,30,0.03); }
+
+      /* ── Actions ── */
       .actions {
         display: flex;
+        align-items: center;
         gap: 10px;
-        margin-top: 14px;
+        padding-top: 4px;
       }
-      button {
-        border: 0;
-        border-radius: 8px;
-        padding: 10px 14px;
-        cursor: pointer;
+      button.primary-btn {
         background: var(--accent);
         color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 10px 20px;
+        font-size: 13.5px;
         font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
       }
-      button.secondary {
-        background: #e4efe8;
-        color: #1f5a33;
+      button.primary-btn:hover { background: #c04418; }
+      button.primary-btn:active { transform: scale(0.98); }
+
+      button#save {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 10px 20px;
+        font-size: 13.5px;
+        font-weight: 600;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s;
       }
-      #status {
-        margin-top: 10px;
+      button#save:hover { background: #c04418; }
+
+      button#reset {
+        background: var(--surface);
         color: var(--muted);
-        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 18px;
+        font-size: 13.5px;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
       }
-      @media (max-width: 640px) {
-        body {
-          padding: 12px;
-        }
+      button#reset:hover { background: var(--card); color: var(--text); }
+
+      #status {
+        font-size: 12px;
+        color: var(--green);
+        font-weight: 500;
+        min-height: 16px;
+        font-family: 'DM Mono', monospace;
+      }
+
+      /* ── Range slider for delay ── */
+      .delay-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 200px;
+      }
+      .delay-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .delay-val {
+        font-size: 12px;
+        font-family: 'DM Mono', monospace;
+        color: var(--accent);
+        font-weight: 500;
+        min-width: 45px;
+        text-align: right;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        border-radius: 99px;
+        background: var(--border);
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 1px 4px rgba(212,82,30,0.3);
+        cursor: pointer;
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <div class="card">
-        <h1 data-i18n="optionsHeader">Extension options</h1>
 
-        <div class="row">
-          <div>
-            <div class="label" data-i18n="enabled">Enable automation</div>
-            <div class="desc" data-i18n="enabledDesc">Master switch for all automations.</div>
+    <div class="layout">
+      <!-- Sidebar nav -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
           </div>
-          <input id="enabled" type="checkbox" />
-        </div>
-
-        <div class="row">
-          <div>
-            <div class="label" data-i18n="autoSkip">Auto skip video</div>
-            <div class="desc" data-i18n="autoSkipDesc">Clicks skip button when available.</div>
+          <div class="brand-text">
+            <div class="brand-name">IG Enhancer</div>
+            <div class="brand-sub">settings</div>
           </div>
-          <input id="autoSkip" type="checkbox" />
         </div>
 
-        <div class="row">
-          <div>
-            <div class="label" data-i18n="autoHoverCards">Auto hover cards</div>
-            <div class="desc" data-i18n="autoHoverCardsDesc">Hovers each visible card after skip.</div>
+        <nav class="nav">
+          <div class="nav-section">Features</div>
+          <button type="button" class="tab-btn active" data-tab-target="download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="tabDownload">Download</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab-target="media">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <span data-i18n="tabMedia">Media</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab-target="export">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-i18n="tabExport">Export</span>
+          </button>
+
+          <div class="nav-section" style="margin-top:8px">General</div>
+          <button type="button" class="tab-btn" data-tab-target="general">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+            <span data-i18n="tabGeneral">General</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">v1.0 · Instagram Enhancer</div>
+      </aside>
+
+      <!-- Main panels -->
+      <main class="main">
+
+        <!-- DOWNLOAD -->
+        <div class="panel active" data-tab-panel="download">
+          <div class="panel-header">
+            <div class="panel-title" data-i18n="tabDownload">Download</div>
+            <div class="panel-desc">Configure download buttons for Instagram media.</div>
           </div>
-          <input id="autoHoverCards" type="checkbox" />
-        </div>
 
-        <div class="row">
-          <div>
-            <div class="label" data-i18n="language">Language</div>
-            <div class="desc" data-i18n="languageDesc">UI language for popup and options.</div>
+          <div class="settings-card">
+            <div class="card-section-title">Media buttons</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showDownloadButton">Show media buttons</div>
+                <div class="desc" data-i18n="showDownloadButtonDesc">Adds a download button to Instagram photos and videos.</div>
+              </div>
+              <input id="showDownloadButton" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showOpenButton">Show open button</div>
+                <div class="desc" data-i18n="showOpenButtonDesc">Adds an extra button to open media in a new tab.</div>
+              </div>
+              <input id="showOpenButton" type="checkbox" />
+            </div>
           </div>
-          <select id="language">
-            <option value="auto" data-i18n="languageAuto">Auto (browser)</option>
-            <option value="en" data-i18n="languageEn">English</option>
-            <option value="pt_BR" data-i18n="languagePtBr">Portuguese (BR)</option>
-            <option value="es" data-i18n="languageEs">Spanish</option>
-            <option value="fr" data-i18n="languageFr">French</option>
-            <option value="de" data-i18n="languageDe">German</option>
-          </select>
+
+          <div class="settings-card">
+            <div class="card-section-title">Per media type</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showDownloadButtonForImages">Download for images</div>
+                <div class="desc" data-i18n="showDownloadButtonForImagesDesc">Show download button on image media.</div>
+              </div>
+              <input id="showDownloadButtonForImages" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showDownloadButtonForVideos">Download for videos</div>
+                <div class="desc" data-i18n="showDownloadButtonForVideosDesc">Show download button on video media.</div>
+              </div>
+              <input id="showDownloadButtonForVideos" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showDownloadButtonForStories">Download for stories</div>
+                <div class="desc" data-i18n="showDownloadButtonForStoriesDesc">Shows download button on story viewer.</div>
+              </div>
+              <input id="showDownloadButtonForStories" type="checkbox" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="save" data-i18n="save">Save</button>
+            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+            <span id="status"></span>
+          </div>
         </div>
 
-        <div class="actions">
-          <button id="save" data-i18n="save">Save</button>
-          <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+        <!-- MEDIA -->
+        <div class="panel" data-tab-panel="media">
+          <div class="panel-header">
+            <div class="panel-title" data-i18n="tabMedia">Media controls</div>
+            <div class="panel-desc">Customize video playback behaviour and control bars.</div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-section-title">Video controls</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="enableVideoControls">Enable video controls</div>
+                <div class="desc" data-i18n="enableVideoControlsDesc">Shows custom play/seek/fullscreen bar.</div>
+              </div>
+              <input id="enableVideoControls" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showFullscreenButton">Show fullscreen button</div>
+                <div class="desc" data-i18n="showFullscreenButtonDesc">Show or hide the fullscreen action in media controls.</div>
+              </div>
+              <input id="showFullscreenButton" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="rememberVideoVolume">Remember video volume</div>
+                <div class="desc" data-i18n="rememberVideoVolumeDesc">Keeps the same volume level across videos.</div>
+              </div>
+              <input id="rememberVideoVolume" type="checkbox" />
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-section-title">Where to show media bar</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showMediaBarOnFeed">Show on feed</div>
+              </div>
+              <input id="showMediaBarOnFeed" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showMediaBarOnStories">Show on stories</div>
+              </div>
+              <input id="showMediaBarOnStories" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showMediaBarOnPosts">Show on post pages</div>
+              </div>
+              <input id="showMediaBarOnPosts" type="checkbox" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="save" data-i18n="save">Save</button>
+            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+            <span id="status"></span>
+          </div>
         </div>
 
-        <div id="status"></div>
-      </div>
+        <!-- GENERAL -->
+        <div class="panel" data-tab-panel="general">
+          <div class="panel-header">
+            <div class="panel-title" data-i18n="tabGeneral">General</div>
+            <div class="panel-desc">Core extension settings and display preferences.</div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-section-title">Core</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="enabled">Enable extension</div>
+                <div class="desc" data-i18n="enabledDesc">Master switch for all enhancements.</div>
+              </div>
+              <input id="enabled" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</div>
+                <div class="desc" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause active video when browser tab/window loses focus.</div>
+              </div>
+              <input id="pauseVideoWhenLeaveWindow" type="checkbox" />
+            </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideSponsored">Hide sponsored posts</div>
+                 <div class="desc" data-i18n="hideSponsoredDesc">Hides feed posts marked as sponsored.</div>
+               </div>
+               <input id="hideSponsored" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideAds">Hide ads</div>
+                 <div class="desc" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</div>
+               </div>
+               <input id="hideAds" type="checkbox" />
+             </div>
+           </div>
+
+           <div class="settings-card">
+             <div class="card-section-title">Display</div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="font">Font</div>
+                 <div class="desc" data-i18n="fontDesc">Choose display font style.</div>
+               </div>
+               <select id="font">
+                 <option value="default" data-i18n="fontDefault">Default</option>
+                 <option value="roboto" data-i18n="fontRoboto">Roboto</option>
+                 <option value="poppins" data-i18n="fontPoppins">Poppins</option>
+                 <option value="merriweather" data-i18n="fontMerriweather">Merriweather</option>
+                 <option value="nunito" data-i18n="fontNunito">Nunito</option>
+                 <option value="gabarito" data-i18n="fontGabarito">Gabarito</option>
+                 <option value="playfair" data-i18n="fontPlayfair">Playfair</option>
+                 <option value="inter" data-i18n="fontInter">Inter</option>
+                 <option value="montserrat" data-i18n="fontMontserrat">Montserrat</option>
+                 <option value="noto-sans" data-i18n="fontNotoSans">Noto Sans</option>
+                 <option value="pixelify" data-i18n="fontPixelify">Pixelify</option>
+                 <option value="roboto-condensed" data-i18n="fontRobotoCondensed">Roboto Condensed</option>
+               </select>
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="language">Language</div>
+                 <div class="desc" data-i18n="languageDesc">Popup/options display language.</div>
+               </div>
+               <select id="language">
+                 <option value="auto" data-i18n="languageAuto">Auto (browser)</option>
+                 <option value="en" data-i18n="languageEn">English</option>
+                 <option value="pt_BR" data-i18n="languagePtBr">Portuguese (BR)</option>
+                 <option value="es" data-i18n="languageEs">Spanish</option>
+                 <option value="fr" data-i18n="languageFr">French</option>
+                 <option value="de" data-i18n="languageDe">German</option>
+               </select>
+             </div>
+           </div>
+
+          <div class="actions">
+            <button id="save" data-i18n="save">Save</button>
+            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+            <span id="status"></span>
+          </div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="panel" data-tab-panel="export">
+          <div class="panel-header">
+            <div class="panel-title" data-i18n="tabExport">Export</div>
+            <div class="panel-desc">Export followers and following lists from Instagram profiles.</div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-section-title">Behaviour</div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="showProfileExportShortcut">Show profile export shortcut</div>
+                <div class="desc" data-i18n="showProfileExportShortcutDesc">Adds an Export Info action on profile pages to prefill the exporter.</div>
+              </div>
+              <input id="showProfileExportShortcut" type="checkbox" />
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="exportMinDelay">Minimum delay (ms)</div>
+                <div class="desc" data-i18n="exportMinDelayDesc">Lower values increase block/risk chance. Keep above 1200ms.</div>
+              </div>
+              <div class="delay-wrap">
+                <div class="delay-row">
+                  <input type="range" id="delaySlider" min="1200" max="15000" step="100" value="1200" />
+                  <span class="delay-val" id="delayVal">1200</span>
+                </div>
+                <input id="exportMinDelayMs" type="number" min="1200" max="15000" step="100" value="1200" style="width:130px" />
+              </div>
+            </div>
+          </div>
+
+          <div class="risk-box">
+            <div class="risk-header">
+              <div class="risk-icon">⚠</div>
+              <div class="risk-title" data-i18n="exportRiskConsent">Export risk consent</div>
+            </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="desc" data-i18n="exportRiskConsentDesc">I understand aggressive scraping can trigger temporary blocks or account restrictions.</div>
+              </div>
+              <input id="exportRiskConsent" type="checkbox" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="save" data-i18n="save">Save</button>
+            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+            <span id="status"></span>
+          </div>
+        </div>
+
+      </main>
     </div>
+
+    <script>
+      // Tab switching
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.dataset.tabTarget;
+          panels.forEach(p => {
+            p.classList.toggle('active', p.dataset.tabPanel === target);
+          });
+        });
+      });
+
+      // Delay slider sync
+      const slider = document.getElementById('delaySlider');
+      const delayNum = document.getElementById('exportMinDelayMs');
+      const delayVal = document.getElementById('delayVal');
+
+      if (slider) {
+        slider.addEventListener('input', () => {
+          delayNum.value = slider.value;
+          delayVal.textContent = slider.value;
+        });
+        delayNum.addEventListener('input', () => {
+          slider.value = delayNum.value;
+          delayVal.textContent = delayNum.value;
+        });
+      }
+    </script>
+
     <script src="dist/options/options.js"></script>
   </body>
 </html>

@@ -1,0 +1,27 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "icons/icon128.png",
+         "48": "icons/icon48.png"
+      }
+   },
+   "content_scripts": [ {
+      "js": [ "inject.js" ],
+      "matches": [ "*://*.instagram.com/*" ],
+      "run_at": "document_start"
+   } ],
+   "description": "An extension to hide the 'Seen' status on Instagram Messages.",
+   "icons": {
+      "128": "icons/icon128.png",
+      "48": "icons/icon48.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw9XCiqVJSdHgml68fI+4f97XWyVlGaJfgzOtVOOQto6FNdkYkeejzaxJRMDfFzhc78VQG8uZc97EtNDA9wdlPydr6IP5LJ4CCMMlLuZb/8VSpzXYGkHEKKfBfnLlrcHB6zjPEVV4RcwsqNPXQQgeAMQ/d7oRuaGUTjg09wH2XMGEm2vjvtOkFgx4poLioFLUrYuPdsBzOOzlsPS61S+nx0LpOOf5Y4esL2xONv+lvKa/ODHzxyEAYrXm0719xFegT4pf3aXMdV+8l2w8S49gIGwQl2IkVJailCuvytl7x42yioqp3iV7A9SVOYw+u5pBiUjYZXxZ8c8BXEB6zEsSzwIDAQAB",
+   "manifest_version": 3,
+   "name": "Instagram Message Seen Hider",
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.1",
+   "web_accessible_resources": [ {
+      "matches": [ "*://*.instagram.com/*" ],
+      "resources": [ "content.js" ]
+   } ]
+}

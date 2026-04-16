@@ -1614,6 +1614,29 @@ function setupStopAutoplay(): void {
   console.log(`${LOG} Stop autoplay setup complete`);
 }
 
+function syncInstagramTheme(): void {
+  // Sync Instagram's dark_mode class to our extension theme setting
+  // This makes the popup theme follow Instagram's chosen theme
+  const observer = new MutationObserver(() => {
+    const isDarkMode = document.documentElement.classList.contains("dark_mode");
+    const theme = isDarkMode ? "dark" : "light";
+    
+    // Send message to popup to update theme
+    try {
+      chrome.runtime.sendMessage({ type: "INSTAGRAM_THEME_CHANGED", theme } as any);
+    } catch {
+      // Popup might not be open
+    }
+  });
+
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+
+  console.log(`${LOG} Instagram theme sync started`);
+}
+
 function setupHideMessagesSeen(): void {
    if (!settings.enabled || !settings.hideMessagesSeenStatus) return;
 
@@ -2022,12 +2045,13 @@ async function bootstrap(): Promise<void> {
      lastMuted = Boolean(runtime.igEnhancerMuted);
    }
 
-     setupVolumeMemory();
-     setupUserGestureTracking();
-     setupWindowBehavior();
-     setupHideMessagesSeen();
-     setupStopAutoplay();
-     setupControlsRefresh();
+      setupVolumeMemory();
+      setupUserGestureTracking();
+      setupWindowBehavior();
+      setupHideMessagesSeen();
+      setupStopAutoplay();
+      syncInstagramTheme();
+      setupControlsRefresh();
    ensureBookmarkGapStyle();
    syncNoPausePatch();
    await setupCssFeatures();

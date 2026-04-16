@@ -91,36 +91,30 @@
          letter-spacing: 0.06em;
        }
 
-       /* ── Theme Selector ── */
-       .theme-selector {
-         display: flex;
-         align-items: center;
-         gap: 6px;
-         margin-left: auto;
-       }
-       .theme-btn {
-         width: 24px;
-         height: 24px;
-         border-radius: 50%;
-         border: 1px solid var(--border);
-         background: var(--surface);
-         cursor: pointer;
-         display: flex;
-         align-items: center;
-         justify-content: center;
-         transition: all 0.15s;
-         padding: 0;
-         font-size: 12px;
-       }
-       .theme-btn:hover {
-         border-color: var(--accent);
-         color: var(--accent);
-       }
-       .theme-btn.active {
-         background: var(--accent-soft);
-         border-color: var(--accent);
-         color: var(--accent);
-       }
+        /* ── Theme Selector ── */
+        .theme-selector {
+          display: flex;
+          align-items: center;
+          margin-left: auto;
+        }
+        #themeSelect {
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          padding: 4px 8px;
+          background: var(--surface);
+          color: var(--text);
+          font-size: 11px;
+          font-family: 'DM Sans', sans-serif;
+          outline: none;
+          cursor: pointer;
+          transition: border-color 0.15s;
+        }
+        #themeSelect:hover {
+          border-color: var(--accent);
+        }
+        #themeSelect:focus {
+          border-color: var(--accent);
+        }
 
        /* ── Tabs ── */
         .tabs {
@@ -327,10 +321,18 @@
         border-radius: 50%;
         background: #fff;
         transition: transform 0.2s;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-      }
-      .switch input:checked + .slider { background: var(--accent); }
-      .switch input:checked + .slider:before { transform: translateX(18px); }
+         box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+       }
+       .switch input:checked + .slider { background: var(--accent); }
+       .switch input:checked + .slider:before { transform: translateX(18px); }
+       
+       /* Dark mode slider */
+       :root.dark-mode .slider {
+         background: #5a5550;
+       }
+       :root.dark-mode .slider:before {
+         background: #e8e0d8;
+       }
 
       /* ── Export panel ── */
       .export-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -356,13 +358,17 @@
       }
       .input:focus, .select:focus { border-color: var(--accent); }
 
-      .risk-box {
-        background: #fff8f5;
-        border: 1px solid var(--accent-border);
-        border-radius: 10px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-      }
+       .risk-box {
+         background: #fff8f5;
+         border: 1px solid var(--accent-border);
+         border-radius: 10px;
+         padding: 10px 12px;
+         margin-bottom: 10px;
+       }
+       :root.dark-mode .risk-box {
+         background: rgba(212, 82, 30, 0.15);
+         border-color: rgba(212, 82, 30, 0.4);
+       }
       .risk-box .row { padding: 0; border: none; background: transparent; }
       .risk-box .row:hover { background: transparent; }
       .risk-title {
@@ -582,11 +588,13 @@
         <span class="master-label" data-i18n="enabled">On</span>
         <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
       </div>
-      <div class="theme-selector">
-        <button type="button" class="theme-btn" id="themeAuto" title="Auto" data-theme="auto">🔄</button>
-        <button type="button" class="theme-btn" id="themeLight" title="Light" data-theme="light">☀️</button>
-        <button type="button" class="theme-btn active" id="themeDark" title="Dark" data-theme="dark">🌙</button>
-      </div>
+       <div class="theme-selector">
+         <select id="themeSelect">
+           <option value="auto">🔄 Auto</option>
+           <option value="light">☀️ Light</option>
+           <option value="dark">🌙 Dark</option>
+         </select>
+       </div>
     </div>
 
     <!-- Tabs -->

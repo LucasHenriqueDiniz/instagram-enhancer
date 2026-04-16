@@ -1,8 +1,8 @@
 {
-  "name": "hypixel-auto-join",
+  "name": "instagram-enhancer",
   "version": "1.0.0",
   "private": true,
-  "description": "Chrome extension base in TypeScript with i18n, popup/options, and Hypixel automation.",
+  "description": "Chrome extension that adds download buttons, video controls, volume memory, and ad hiding on Instagram.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",

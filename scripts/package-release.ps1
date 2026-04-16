@@ -12,7 +12,7 @@ $version = $manifest.version
 
 $stagingDir = Join-Path $root ".release"
 $releaseDir = Join-Path $root "release"
-$zipName = "hypixel-daily-skip-v$version.zip"
+$zipName = "instagram-enhancer-v$version.zip"
 $zipPath = Join-Path $releaseDir $zipName
 $rootZipPath = Join-Path $root "upload.zip"
 

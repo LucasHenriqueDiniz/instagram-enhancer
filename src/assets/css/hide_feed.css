@@ -1,0 +1,77 @@
+/* Base styles for hideable content */
+article[data-ig-enhancer-hidden="1"] {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hide the media/content */
+article[data-ig-enhancer-hidden="1"] img,
+article[data-ig-enhancer-hidden="1"] video {
+  display: none !important;
+}
+
+/* Placeholder with eye icon */
+.ig-enhancer-reveal-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(100, 100, 100, 0.5));
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.ig-enhancer-reveal-placeholder:hover {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(120, 120, 120, 0.6));
+}
+
+.ig-enhancer-eye-icon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ig-enhancer-reveal-placeholder:hover .ig-enhancer-eye-icon {
+  background: rgba(255, 255, 255, 0.4);
+  transform: scale(1.1);
+}
+
+/* SVG eye icon styling */
+.ig-enhancer-eye-icon svg {
+  width: 40px;
+  height: 40px;
+  color: white;
+}
+
+/* Revealed content fades in */
+article[data-ig-enhancer-hidden="0"] img,
+article[data-ig-enhancer-hidden="0"] video {
+  display: block !important;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Remove placeholder when revealed */
+article[data-ig-enhancer-hidden="0"] .ig-enhancer-reveal-placeholder {
+  display: none !important;
+}

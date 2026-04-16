@@ -1,5 +1,5 @@
 {
-  "extName": { "message": "Hypixel Daily Skip" },
-  "extDescription": { "message": "Skips the Hypixel daily reward video and auto-hovers reward cards." },
-  "actionTitle": { "message": "Hypixel Daily Skip" }
+  "extName": { "message": "Instagram Enhancer" },
+  "extDescription": { "message": "Adds download buttons, video controls, volume memory, and optional sponsored post hiding on Instagram." },
+  "actionTitle": { "message": "Instagram Enhancer" }
 }

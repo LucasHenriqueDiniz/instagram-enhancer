@@ -1,0 +1,20 @@
+{
+   "description": {
+      "message": "Cách nhanh nhất để sử dụng Instagram với tất cả các chức năng ngay từ trình duyệt của bạn. Tải lên/tải xuống các câu chuyện hoặc IGTV và nhiều hơn nữa."
+   },
+   "name": {
+      "message": "InSaverify | Web for Instagram"
+   },
+   "rateDialogDesc": {
+      "message": "Please rate us! It is very important for us! Thank you:)"
+   },
+   "rateDialogNo": {
+      "message": "Maybe next time"
+   },
+   "rateDialogTitle": {
+      "message": "Our extension is useful for you?"
+   },
+   "rateDialogYes": {
+      "message": "Yes, of course"
+   }
+}

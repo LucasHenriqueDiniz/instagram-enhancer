@@ -1,0 +1,48 @@
+{
+   "action": {
+      "default_icon": {
+         "128": "assets/icons/logo.png",
+         "256": "assets/icons/logo.png",
+         "32": "assets/icons/logo.png",
+         "64": "assets/icons/logo.png"
+      },
+      "default_title": "__MSG_name__"
+   },
+   "background": {
+      "service_worker": "serviceWorker.js"
+   },
+   "content_scripts": [ {
+      "js": [ "scripts/change.js" ],
+      "matches": [ "*://www.instagram.com/*" ],
+      "run_at": "document_start"
+   }, {
+      "css": [ "css/popup.css", "css/rateApp.css", "css/theme.css" ],
+      "js": [ "libs/jquery.js", "scripts/content.js", "scripts/rateApp.js" ],
+      "matches": [ "*://www.instagram.com/*" ]
+   }, {
+      "all_frames": true,
+      "js": [ "scripts/listenerLink.js" ],
+      "matches": [ "\u003Call_urls>" ],
+      "run_at": "document_start"
+   } ],
+   "default_locale": "en",
+   "description": "__MSG_description__",
+   "host_permissions": [ "\u003Call_urls>" ],
+   "icons": {
+      "128": "assets/icons/logo.png",
+      "256": "assets/icons/logo.png",
+      "32": "assets/icons/logo.png",
+      "64": "assets/icons/logo.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmp/N0CHfsQxz4qySYU49hwfgPB23pwHHvb8KOB1Pn54p/CAYA9agsygB9DXGCQcFzLlEufnf6MyR9CVzKFBIQSPYE3dJJIHRv6WtSZChqVSJD59Hj8bZ5aA2G/iK2MsOOxfgcxIzTqN6f6KXf/lqSW+fz3g6bINnLVtO8Yh5WT2ju9KOk20LfpdtefblUmSwDl4IElaNK/iJExP29/9BOfW4HdkI6csp+XSJ1F6DRXtGxYoTc72ibxM0GRHsrBgNpY+pZBBCtB8m0hh00b0easyVxC29giC5Bywi9tn0Cu+rG4vPDMy2PpakU9ziA9NPH3BCZPb8HI5uKCgsUkzkqQIDAQAB",
+   "manifest_version": 3,
+   "name": "__MSG_name__",
+   "permissions": [ "system.display", "storage", "downloads", "declarativeNetRequest" ],
+   "short_name": "Web IG",
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "1.2.8",
+   "web_accessible_resources": [ {
+      "matches": [ "\u003Call_urls>" ],
+      "resources": [ "assets/images/*", "css/*", "scripts/*" ]
+   } ]
+}

@@ -1,0 +1,20 @@
+{
+   "description": {
+      "message": "أسرع طريقة لاستخدام Instagram مع جميع الوظائف مباشرةً من متصفحك. قم بتحميل/تنزيل القصص أو IGTV والمزيد."
+   },
+   "name": {
+      "message": "InSaverify | Web for Instagram"
+   },
+   "rateDialogDesc": {
+      "message": "Please rate us! It is very important for us! Thank you:)"
+   },
+   "rateDialogNo": {
+      "message": "Maybe next time"
+   },
+   "rateDialogTitle": {
+      "message": "Our extension is useful for you?"
+   },
+   "rateDialogYes": {
+      "message": "Yes, of course"
+   }
+}

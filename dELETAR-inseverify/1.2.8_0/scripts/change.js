@@ -1,0 +1,1 @@
+class Ua{constructor(){this.changeUserAgent()}changeUserAgent(){window.innerWidth>600||document.documentElement.classList.add("mobile_mode")}}const c=new Ua;
