@@ -7,21 +7,34 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #f7f3ef;
-        --card: #ffffff;
-        --text: #1a1614;
-        --muted: #7a6f68;
-        --accent: #d4521e;
-        --accent-2: #e8784a;
-        --accent-soft: #fbeee8;
-        --accent-border: #f0c4ae;
-        --border: #e8e0d8;
-        --border-soft: #f0ebe4;
-        --green: #2d7a4f;
-        --green-soft: #e8f5ee;
-        --surface: #fdfaf7;
-        --shadow: 0 1px 3px rgba(60,30,10,0.06), 0 4px 16px rgba(60,30,10,0.06);
-      }
+         --bg: #f7f3ef;
+         --card: #ffffff;
+         --text: #1a1614;
+         --muted: #7a6f68;
+         --accent: #d4521e;
+         --accent-2: #e8784a;
+         --accent-soft: #fbeee8;
+         --accent-border: #f0c4ae;
+         --border: #e8e0d8;
+         --border-soft: #f0ebe4;
+         --green: #2d7a4f;
+         --green-soft: #e8f5ee;
+         --surface: #fdfaf7;
+         --shadow: 0 1px 3px rgba(60,30,10,0.06), 0 4px 16px rgba(60,30,10,0.06);
+       }
+
+       :root.dark-mode {
+         --bg: #1a1614;
+         --card: #2a2520;
+         --text: #f7f3ef;
+         --muted: #a89d94;
+         --accent-soft: #5c3a2d;
+         --accent-border: #6b4a35;
+         --border: #3d3530;
+         --border-soft: #2f2a25;
+         --surface: #252020;
+         --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.3);
+       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -70,15 +83,46 @@
         align-items: center;
         gap: 7px;
       }
-      .master-label {
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-      }
+       .master-label {
+         font-size: 11px;
+         font-weight: 600;
+         color: var(--muted);
+         text-transform: uppercase;
+         letter-spacing: 0.06em;
+       }
 
-      /* ── Tabs ── */
+       /* ── Theme Selector ── */
+       .theme-selector {
+         display: flex;
+         align-items: center;
+         gap: 6px;
+         margin-left: auto;
+       }
+       .theme-btn {
+         width: 24px;
+         height: 24px;
+         border-radius: 50%;
+         border: 1px solid var(--border);
+         background: var(--surface);
+         cursor: pointer;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         transition: all 0.15s;
+         padding: 0;
+         font-size: 12px;
+       }
+       .theme-btn:hover {
+         border-color: var(--accent);
+         color: var(--accent);
+       }
+       .theme-btn.active {
+         background: var(--accent-soft);
+         border-color: var(--accent);
+         color: var(--accent);
+       }
+
+       /* ── Tabs ── */
         .tabs {
           display: grid;
           grid-template-columns: repeat(5, 1fr);
@@ -537,6 +581,11 @@
       <div class="master-toggle">
         <span class="master-label" data-i18n="enabled">On</span>
         <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
+      </div>
+      <div class="theme-selector">
+        <button type="button" class="theme-btn" id="themeAuto" title="Auto" data-theme="auto">🔄</button>
+        <button type="button" class="theme-btn" id="themeLight" title="Light" data-theme="light">☀️</button>
+        <button type="button" class="theme-btn active" id="themeDark" title="Dark" data-theme="dark">🌙</button>
       </div>
     </div>
 

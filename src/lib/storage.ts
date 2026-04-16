@@ -34,10 +34,12 @@ export const DEFAULT_SETTINGS: Settings = {
    // Bem-estar - Display
    grayscaleMode: false,
    squareShape: false,
-   font: "default",
-   // Home - Privacy
-   hideMessagesSeenStatus: false,
- };
+    font: "default",
+    // Home - Privacy
+    hideMessagesSeenStatus: false,
+    // UI Theme
+    uiTheme: "auto",
+  };
 
 export async function getSettings(): Promise<Settings> {
    const data = await chrome.storage.sync.get(DEFAULT_SETTINGS);
@@ -84,12 +86,17 @@ export async function getSettings(): Promise<Settings> {
       hideThreadsButton: Boolean(data.hideThreadsButton),
       stopAutoplayFeedVideos: Boolean(data.stopAutoplayFeedVideos),
       // Bem-estar - Display
-     grayscaleMode: Boolean(data.grayscaleMode),
-     squareShape: Boolean(data.squareShape),
-     font: typeof data.font === "string" ? data.font : "default",
-     // Home - Privacy
-     hideMessagesSeenStatus: Boolean(data.hideMessagesSeenStatus),
-   };
+      grayscaleMode: Boolean(data.grayscaleMode),
+      squareShape: Boolean(data.squareShape),
+      font: typeof data.font === "string" ? data.font : "default",
+      // Home - Privacy
+      hideMessagesSeenStatus: Boolean(data.hideMessagesSeenStatus),
+      // UI Theme
+      uiTheme:
+        data.uiTheme === "light" || data.uiTheme === "dark" || data.uiTheme === "auto"
+          ? data.uiTheme
+          : "auto",
+    };
  }
 
 export async function saveSettings(settings: Settings): Promise<void> {

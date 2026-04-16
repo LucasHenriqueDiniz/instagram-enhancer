@@ -149,8 +149,13 @@ const EN: Messages = {
     squareShapeDesc: "Makes feed images square shaped.",
     font: "Font",
     fontDesc: "Choose a custom font for Instagram.",
-    fontDefault: "Default"
- };
+    fontDefault: "Default",
+    // UI Theme
+    uiTheme: "Theme",
+    uiThemeAuto: "Auto",
+    uiThemeLight: "Light",
+    uiThemeDark: "Dark"
+  };
 
 const PT_BR: Messages = {
    popupTitle: "Instagram Enhancer",
@@ -295,12 +300,17 @@ const PT_BR: Messages = {
     // FASE 5: Display
     grayscaleMode: "Modo escala de cinza",
     grayScaleModeDesc: "Converte a interface do Instagram para escala de cinza.",
-    squareShape: "Formato quadrado",
-    squareShapeDesc: "Torna as imagens do feed em formato quadrado.",
-    font: "Fonte",
-    fontDesc: "Escolha uma fonte customizada para o Instagram.",
-    fontDefault: "Padrao"
- };
+     squareShape: "Formato quadrado",
+     squareShapeDesc: "Torna as imagens do feed em formato quadrado.",
+     font: "Fonte",
+     fontDesc: "Escolha uma fonte customizada para o Instagram.",
+     fontDefault: "Padrao",
+     // UI Theme
+     uiTheme: "Tema",
+     uiThemeAuto: "Automatico",
+     uiThemeLight: "Claro",
+     uiThemeDark: "Escuro"
+  };
 
 const STRINGS: Record<Exclude<UiLanguage, "auto">, Messages> = {
   en: EN,
