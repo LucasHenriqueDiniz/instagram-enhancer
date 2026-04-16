@@ -1584,24 +1584,36 @@ async function setupCssFeatures(): Promise<void> {
 function setupStopAutoplay(): void {
   if (!settings.enabled || !settings.stopAutoplayFeedVideos) return;
 
-  // Pause all videos in the feed
-  const pauseAllFeedVideos = () => {
+  const processedVideos = new WeakSet<HTMLVideoElement>();
+
+  // Remove autoplay attribute from feed videos
+  const stopAutplayOnVideos = () => {
     const videos = document.querySelectorAll<HTMLVideoElement>("article video, div[role='main'] video");
     videos.forEach((video) => {
+      // Skip if already processed
+      if (processedVideos.has(video)) return;
+      processedVideos.add(video);
+
+      // Only process if it's in feed context (not in modal/popup)
+      const isInFeed = video.closest("article") || (video.closest("div[role='main']") && !video.closest("[role='dialog']"));
+      if (!isInFeed) return;
+
+      // Remove autoplay attribute to prevent auto-play
       if (video.autoplay) {
         video.autoplay = false;
+        video.removeAttribute("autoplay");
       }
-      // Only pause if it's in feed context (not in modal/popup)
-      const isInFeed = video.closest("article") || (video.closest("div[role='main']") && !video.closest("[role='dialog']"));
-      if (isInFeed && !video.paused) {
+
+      // Pause if video is currently playing AND was auto-playing (check currentTime > 0 with no user interaction)
+      if (!video.paused && video.currentTime === 0) {
         video.pause();
       }
     });
   };
 
-  // Pause videos immediately when they're added to DOM
+  // Process videos immediately when they're added to DOM
   const observer = new MutationObserver(() => {
-    pauseAllFeedVideos();
+    stopAutplayOnVideos();
   });
 
   observer.observe(document.body, {
@@ -1609,9 +1621,153 @@ function setupStopAutoplay(): void {
     subtree: true,
   });
 
-  // Initial pause
-  pauseAllFeedVideos();
+  // Initial processing
+  stopAutplayOnVideos();
   console.log(`${LOG} Stop autoplay setup complete`);
+}
+
+const INSTAGRAM_THEME_COLORS = {
+  dark: {
+    "--ig-primary-background": "12, 16, 20",
+    "--ig-secondary-background": "20, 25, 31",
+    "--ig-primary-text": "255, 255, 255",
+    "--ig-secondary-text": "168, 168, 168",
+    "--ig-elevated-background": "28, 34, 41",
+    "--ig-border-color": "41, 41, 41",
+    "--ig-elevated-shadow": "0, 0, 0",
+  },
+  light: {
+    "--ig-primary-background": "255, 255, 255",
+    "--ig-secondary-background": "250, 250, 250",
+    "--ig-primary-text": "0, 0, 0",
+    "--ig-secondary-text": "115, 115, 115",
+    "--ig-elevated-background": "255, 255, 255",
+    "--ig-border-color": "219, 219, 219",
+    "--ig-elevated-shadow": "0, 0, 0",
+  }
+};
+
+function saveInstagramThemePreference(theme: "auto" | "light" | "dark"): void {
+  // Try to store theme preference in different Instagram storage locations
+  try {
+    // Try localStorage (most common)
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("ig_theme_preference", theme);
+      localStorage.setItem("ig_dark_mode", theme === "dark" ? "1" : "0");
+      console.log(`${LOG} Saved theme preference to localStorage: ${theme}`);
+    }
+  } catch (e) {
+    console.warn(`${LOG} Could not save to localStorage:`, e);
+  }
+
+  try {
+    // Try sessionStorage
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem("ig_theme_preference", theme);
+      console.log(`${LOG} Saved theme preference to sessionStorage: ${theme}`);
+    }
+  } catch (e) {
+    console.warn(`${LOG} Could not save to sessionStorage:`, e);
+  }
+}
+
+function loadInstagramThemePreference(): "auto" | "light" | "dark" | null {
+  // Try to restore theme preference from storage
+  try {
+    if (typeof localStorage !== "undefined") {
+      const stored = localStorage.getItem("ig_theme_preference");
+      if (stored === "light" || stored === "dark" || stored === "auto") {
+        console.log(`${LOG} Loaded theme preference from localStorage: ${stored}`);
+        return stored;
+      }
+    }
+  } catch (e) {
+    console.warn(`${LOG} Could not read from localStorage:`, e);
+  }
+
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const stored = sessionStorage.getItem("ig_theme_preference");
+      if (stored === "light" || stored === "dark" || stored === "auto") {
+        console.log(`${LOG} Loaded theme preference from sessionStorage: ${stored}`);
+        return stored;
+      }
+    }
+  } catch (e) {
+    console.warn(`${LOG} Could not read from sessionStorage:`, e);
+  }
+
+  return null;
+}
+
+function applyInstagramTheme(theme: "auto" | "light" | "dark"): void {
+  // Force Instagram to use specific theme
+  const htmlEl = document.documentElement;
+  
+  let targetDarkMode = false;
+  if (theme === "dark") {
+    targetDarkMode = true;
+  } else if (theme === "auto") {
+    targetDarkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  
+  const effectiveTheme = targetDarkMode ? "dark" : "light";
+  console.log(`${LOG} Applying Instagram theme: ${effectiveTheme}`);
+  
+  // 1. Update classes
+  if (targetDarkMode) {
+    htmlEl.classList.remove("__fb-light-mode");
+    htmlEl.classList.add("__fb-dark-mode");
+    htmlEl.classList.add("dark_mode");
+  } else {
+    htmlEl.classList.remove("__fb-dark-mode");
+    htmlEl.classList.add("__fb-light-mode");
+    htmlEl.classList.remove("dark_mode");
+  }
+  
+  // 2. Update color-scheme
+  htmlEl.style.colorScheme = effectiveTheme;
+  document.body.style.colorScheme = effectiveTheme;
+  
+  // 3. Inject CSS custom properties (variables)
+  injectThemeVariables(effectiveTheme);
+  
+  // 4. Store preference
+  saveInstagramThemePreference(theme);
+  
+  console.log(`${LOG} Theme applied successfully: ${effectiveTheme}`);
+}
+
+function injectThemeVariables(theme: "light" | "dark"): void {
+  // Remove existing theme style if present
+  const existingStyle = document.getElementById("ig-enhancer-theme-vars");
+  if (existingStyle) {
+    existingStyle.remove();
+  }
+  
+  // Create new style tag with theme variables
+  const themeColors = INSTAGRAM_THEME_COLORS[theme];
+  let cssContent = ":root {\n";
+  
+  for (const [varName, value] of Object.entries(themeColors)) {
+    cssContent += `  ${varName}: ${value} !important;\n`;
+  }
+  
+  cssContent += "}\n";
+  
+  // Also apply to html element specifically
+  cssContent += "html {\n";
+  for (const [varName, value] of Object.entries(themeColors)) {
+    cssContent += `  ${varName}: ${value} !important;\n`;
+  }
+  cssContent += "}\n";
+  
+  const style = document.createElement("style");
+  style.id = "ig-enhancer-theme-vars";
+  style.textContent = cssContent;
+  document.head.appendChild(style);
+  
+  console.log(`${LOG} Injected ${theme} theme variables`);
 }
 
 function syncInstagramTheme(): void {
@@ -1916,9 +2072,112 @@ function hideSponsored(): void {
    for (const post of getArticles(container)) {
      maybeHideAd(post);
    }
- }
+  }
 
- function setupHideAds(): void {
+  // Hide floating repost bubble
+  const FLOATING_REPOST_HIDDEN = "data-ig-floating-repost-hidden";
+
+  function isRepostIcon(svg: SVGElement | null): boolean {
+    if (!svg || svg.tagName !== "svg") return false;
+
+    const label =
+      svg.getAttribute("aria-label")?.trim() ||
+      svg.querySelector("title")?.textContent?.trim() ||
+      "";
+
+    return /^(Repostar|Repost)$/i.test(label);
+  }
+
+  function findFloatingRepostContainer(article: HTMLElement): HTMLElement | null {
+    if (!article) return null;
+
+    const repostIcons = Array.from(article.querySelectorAll("svg")).filter((svg) => {
+      return isRepostIcon(svg as SVGElement) && !svg.closest("section");
+    });
+
+    for (const icon of repostIcons) {
+      let el = icon.parentElement;
+      let best: HTMLElement | null = null;
+
+      while (el && el !== article) {
+        const hasRepostIcon = Array.from(el.querySelectorAll("svg")).some((s) =>
+          isRepostIcon(s as SVGElement)
+        );
+        const hasEmptyAvatar = !!el.querySelector('img[alt=""]');
+        const isInsideActionBar = !!el.closest("section");
+        const containsActionBar = !!el.querySelector("section");
+
+        if (hasRepostIcon && hasEmptyAvatar && !isInsideActionBar && !containsActionBar) {
+          best = el;
+          el = el.parentElement;
+          continue;
+        }
+
+        break;
+      }
+
+      if (best) return best;
+    }
+
+    return null;
+  }
+
+  function hideFloatingRepost(article: HTMLElement): boolean {
+    const overlay = findFloatingRepostContainer(article);
+    if (!overlay || overlay.hasAttribute(FLOATING_REPOST_HIDDEN)) return false;
+
+    overlay.setAttribute(FLOATING_REPOST_HIDDEN, "1");
+    overlay.style.setProperty("display", "none", "important");
+    return true;
+  }
+
+  function scanFloatingReposts(root: Document | HTMLElement = document): void {
+    const articles = root instanceof HTMLElement && root.matches("article")
+      ? [root, ...Array.from(root.querySelectorAll("article"))]
+      : Array.from(root.querySelectorAll("article"));
+
+    for (const article of articles) {
+      hideFloatingRepost(article as HTMLElement);
+    }
+  }
+
+  function setupHideFloatingRepost(): void {
+    if (!settings.enabled || !settings.hideFloatingRepost) {
+      // Re-show all hidden floating reposts
+      document.querySelectorAll<HTMLElement>(`[${FLOATING_REPOST_HIDDEN}]`).forEach((el) => {
+        el.removeAttribute(FLOATING_REPOST_HIDDEN);
+        el.style.removeProperty("display");
+      });
+      return;
+    }
+
+    scanFloatingReposts();
+
+    // Observe for new posts
+    const repostObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of Array.from(m.addedNodes)) {
+          if (!(node instanceof HTMLElement)) continue;
+
+          const article = node.closest("article");
+          if (article) {
+            hideFloatingRepost(article as HTMLElement);
+          }
+
+          scanFloatingReposts(node);
+        }
+      }
+    });
+
+    repostObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    console.log(`${LOG} Floating repost observer started`);
+  }
+
+  function setupHideAds(): void {
    if (!settings.enabled || !settings.hideAds) {
      if (adsObserver) {
        adsObserver.disconnect();
@@ -2030,20 +2289,24 @@ function runAll(): void {
       restoreNativeVolumeUi();
       restoreNativeTaggedPeopleButtonPosition();
     }
-    hideSponsored();
-    setupHideAds();
-    void setupCssFeatures();
+     hideSponsored();
+     setupHideAds();
+     setupHideFloatingRepost();
+     void setupCssFeatures();
   }
 
 async function bootstrap(): Promise<void> {
    settings = await getSettings();
+   // Apply forced Instagram theme on startup
+   applyInstagramTheme(settings.uiTheme);
+   
    const storageArea = getLocalStorageArea();
-   if (storageArea) {
-     const runtime = await storageArea.get({ igEnhancerVolume: 1, igEnhancerMuted: false });
-     const vol = Number(runtime.igEnhancerVolume);
-     if (!Number.isNaN(vol) && vol >= 0 && vol <= 1) lastVolume = vol;
-     lastMuted = Boolean(runtime.igEnhancerMuted);
-   }
+    if (storageArea) {
+      const runtime = await storageArea.get({ igEnhancerVolume: 1, igEnhancerMuted: false });
+      const vol = Number(runtime.igEnhancerVolume);
+      if (!Number.isNaN(vol) && vol >= 0 && vol <= 1) lastVolume = vol;
+      lastMuted = Boolean(runtime.igEnhancerMuted);
+    }
 
       setupVolumeMemory();
       setupUserGestureTracking();
@@ -2061,14 +2324,15 @@ async function bootstrap(): Promise<void> {
    window.setInterval(runAll, 1500);
 
    chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-     if (message.type === "SETTINGS_UPDATED") {
-       settings = message.settings;
-       syncNoPausePatch();
-       void setupCssFeatures();
-       runAll();
-       renderControls();
-       return;
-     }
+      if (message.type === "SETTINGS_UPDATED") {
+        settings = message.settings;
+        applyInstagramTheme(settings.uiTheme);
+        syncNoPausePatch();
+        void setupCssFeatures();
+        runAll();
+        renderControls();
+        return;
+      }
 
      if (message.type === "EXPORT_STATUS") {
        sendResponse({ ok: true, state: instagramExporter.status() });
@@ -2101,14 +2365,20 @@ async function bootstrap(): Promise<void> {
        return true;
      }
 
-     if (message.type === "EXPORT_DOWNLOAD_CSV") {
-       void instagramExporter
-         .downloadCsv()
-         .then((result) => sendResponse(result))
-         .catch((error) => sendResponse({ ok: false, error: error instanceof Error ? error.message : "Export download failed" }));
-       return true;
-     }
-   });
+      if (message.type === "EXPORT_DOWNLOAD_CSV") {
+        void instagramExporter
+          .downloadCsv()
+          .then((result) => sendResponse(result))
+          .catch((error) => sendResponse({ ok: false, error: error instanceof Error ? error.message : "Export download failed" }));
+        return true;
+      }
+
+      if (message.type === "FORCE_INSTAGRAM_THEME") {
+        applyInstagramTheme(message.theme);
+        sendResponse({ ok: true });
+        return;
+      }
+    });
 
    console.log(`${LOG} ready`);
  }

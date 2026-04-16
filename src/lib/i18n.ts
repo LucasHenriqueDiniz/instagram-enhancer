@@ -133,9 +133,11 @@ const EN: Messages = {
     blockImages: "Block images",
     blockImagesDesc: "Blocks all image content from loading.",
     stopAutoplayFeedVideos: "Stop autoplay feed videos",
-    stopAutoplayFeedVideosDesc: "Prevent videos from auto-playing while scrolling feed.",
-    // Privacy
-    privacySection: "Privacy",
+     stopAutoplayFeedVideosDesc: "Prevent videos from auto-playing while scrolling feed.",
+     // General Settings
+     generalSection: "General",
+     // Privacy
+     privacySection: "Privacy",
     hideMessagesSeenStatus: "Hide message seen status",
     hideMessagesSeenStatusDesc: "Hides the 'seen' status in direct messages.",
     // Bem-estar section titles
@@ -144,14 +146,17 @@ const EN: Messages = {
     wellbeingDisplay: "Display",
     // FASE 5: Display
     grayscaleMode: "Grayscale mode",
-    grayScaleModeDesc: "Converts Instagram interface to grayscale.",
-    squareShape: "Square shape",
-    squareShapeDesc: "Makes feed images square shaped.",
-    font: "Font",
+     grayScaleModeDesc: "Converts Instagram interface to grayscale.",
+     squareShape: "Square shape",
+     squareShapeDesc: "Makes feed images square shaped.",
+     hideFloatingRepost: "Hide Repost bubble",
+     hideFloatingRepostDesc: "Hide the floating repost bubble overlay on posts.",
+     font: "Font",
     fontDesc: "Choose a custom font for Instagram.",
     fontDefault: "Default",
     // UI Theme
-    uiTheme: "Theme",
+    uiTheme: "Instagram Theme",
+    uiThemeDesc: "Force Instagram to use light, dark, or system theme preference.",
     uiThemeAuto: "Auto",
     uiThemeLight: "Light",
     uiThemeDark: "Dark"
@@ -288,9 +293,11 @@ const PT_BR: Messages = {
     blockImages: "Bloquear imagens",
     blockImagesDesc: "Bloqueia o carregamento de todo conteudo em imagem.",
     stopAutoplayFeedVideos: "Parar autoreproducao de videos do feed",
-    stopAutoplayFeedVideosDesc: "Evita que videos sejam reproduzidos automaticamente ao rolar o feed.",
-    // Privacy
-    privacySection: "Privacidade",
+     stopAutoplayFeedVideosDesc: "Evita que videos sejam reproduzidos automaticamente ao rolar o feed.",
+     // General
+     generalSection: "Geral",
+     // Privacy
+     privacySection: "Privacidade",
     hideMessagesSeenStatus: "Esconder status de mensagem lida",
     hideMessagesSeenStatusDesc: "Esconde o status 'visto' em mensagens diretas.",
     // Bem-estar section titles
@@ -300,16 +307,19 @@ const PT_BR: Messages = {
     // FASE 5: Display
     grayscaleMode: "Modo escala de cinza",
     grayScaleModeDesc: "Converte a interface do Instagram para escala de cinza.",
-     squareShape: "Formato quadrado",
-     squareShapeDesc: "Torna as imagens do feed em formato quadrado.",
-     font: "Fonte",
-     fontDesc: "Escolha uma fonte customizada para o Instagram.",
-     fontDefault: "Padrao",
-     // UI Theme
-     uiTheme: "Tema",
-     uiThemeAuto: "Automatico",
-     uiThemeLight: "Claro",
-     uiThemeDark: "Escuro"
+      squareShape: "Formato quadrado",
+       squareShapeDesc: "Torna as imagens do feed em formato quadrado.",
+       hideFloatingRepost: "Esconder bolha de Repostagem",
+       hideFloatingRepostDesc: "Esconde a bolha flutuante de repostagem sobre os posts.",
+       font: "Fonte",
+      fontDesc: "Escolha uma fonte customizada para o Instagram.",
+      fontDefault: "Padrao",
+      // UI Theme
+      uiTheme: "Tema do Instagram",
+      uiThemeDesc: "Force o Instagram a usar tema claro, escuro ou preferencia do sistema.",
+      uiThemeAuto: "Automatico",
+      uiThemeLight: "Claro",
+      uiThemeDark: "Escuro"
   };
 
 const STRINGS: Record<Exclude<UiLanguage, "auto">, Messages> = {

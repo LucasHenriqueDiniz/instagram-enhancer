@@ -70,9 +70,10 @@ async function render(): Promise<void> {
     const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
     const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
     const stopAutoplayFeedVideos = document.getElementById("stopAutoplayFeedVideos") as HTMLInputElement | null;
-    const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
-    const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
-    const hideMessagesSeenStatus = document.getElementById("hideMessagesSeenStatus") as HTMLInputElement | null;
+     const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
+     const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
+     const hideFloatingRepost = document.getElementById("hideFloatingRepost") as HTMLInputElement | null;
+     const hideMessagesSeenStatus = document.getElementById("hideMessagesSeenStatus") as HTMLInputElement | null;
 
    if (enabled) enabled.checked = settings.enabled;
    if (showDownloadButton) showDownloadButton.checked = settings.showDownloadButton;
@@ -124,11 +125,12 @@ async function render(): Promise<void> {
     if (hideVanityMetrics) hideVanityMetrics.checked = settings.hideVanityMetrics;
     if (hideComments) hideComments.checked = settings.hideComments;
     if (hideNotes) hideNotes.checked = settings.hideNotes;
-    if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
-    if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = settings.stopAutoplayFeedVideos;
-    if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
-    if (squareShape) squareShape.checked = settings.squareShape;
-    if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = settings.hideMessagesSeenStatus;
+     if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
+     if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = settings.stopAutoplayFeedVideos;
+     if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
+     if (squareShape) squareShape.checked = settings.squareShape;
+     if (hideFloatingRepost) hideFloatingRepost.checked = settings.hideFloatingRepost;
+     if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = settings.hideMessagesSeenStatus;
 
   const saveBtn = document.getElementById("save");
   saveBtn?.addEventListener("click", async () => {
@@ -161,10 +163,11 @@ async function render(): Promise<void> {
         hideComments: Boolean(hideComments?.checked),
         hideNotes: Boolean(hideNotes?.checked),
         hideThreadsButton: Boolean(hideThreadsButton?.checked),
-        stopAutoplayFeedVideos: Boolean(stopAutoplayFeedVideos?.checked),
-         grayscaleMode: Boolean(grayscaleMode?.checked),
-         squareShape: Boolean(squareShape?.checked),
-         hideMessagesSeenStatus: Boolean(hideMessagesSeenStatus?.checked),
+         stopAutoplayFeedVideos: Boolean(stopAutoplayFeedVideos?.checked),
+          grayscaleMode: Boolean(grayscaleMode?.checked),
+          squareShape: Boolean(squareShape?.checked),
+          hideFloatingRepost: Boolean(hideFloatingRepost?.checked),
+          hideMessagesSeenStatus: Boolean(hideMessagesSeenStatus?.checked),
          font: (font?.value as string) || "default",
          uiTheme: settings.uiTheme,
       });
@@ -208,9 +211,10 @@ async function render(): Promise<void> {
       if (hideThreadsButton) hideThreadsButton.checked = defaults.hideThreadsButton;
       if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = defaults.stopAutoplayFeedVideos;
       if (grayscaleMode) grayscaleMode.checked = defaults.grayscaleMode;
-      if (squareShape) squareShape.checked = defaults.squareShape;
-      if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = defaults.hideMessagesSeenStatus;
-    applyI18n(document, defaults.language);
+       if (squareShape) squareShape.checked = defaults.squareShape;
+       if (hideFloatingRepost) hideFloatingRepost.checked = defaults.hideFloatingRepost;
+       if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = defaults.hideMessagesSeenStatus;
+     applyI18n(document, defaults.language);
     setStatus(t("defaultsRestored", defaults.language));
   });
 }

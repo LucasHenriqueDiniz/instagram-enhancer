@@ -83,37 +83,12 @@
         align-items: center;
         gap: 7px;
       }
-       .master-label {
-         font-size: 11px;
-         font-weight: 600;
-         color: var(--muted);
-         text-transform: uppercase;
-         letter-spacing: 0.06em;
-       }
-
-        /* ── Theme Selector ── */
-        .theme-selector {
-          display: flex;
-          align-items: center;
-          margin-left: auto;
-        }
-        #themeSelect {
-          border: 1px solid var(--border);
-          border-radius: 6px;
-          padding: 4px 8px;
-          background: var(--surface);
-          color: var(--text);
+        .master-label {
           font-size: 11px;
-          font-family: 'DM Sans', sans-serif;
-          outline: none;
-          cursor: pointer;
-          transition: border-color 0.15s;
-        }
-        #themeSelect:hover {
-          border-color: var(--accent);
-        }
-        #themeSelect:focus {
-          border-color: var(--accent);
+          font-weight: 600;
+          color: var(--muted);
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
         }
 
        /* ── Tabs ── */
@@ -584,18 +559,11 @@
         <div class="header-title" data-i18n="popupTitle">Instagram Enhancer</div>
         <div class="header-sub">enhancement suite</div>
       </div>
-      <div class="master-toggle">
-        <span class="master-label" data-i18n="enabled">On</span>
-        <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
-      </div>
-       <div class="theme-selector">
-         <select id="themeSelect">
-           <option value="auto">🔄 Auto</option>
-           <option value="light">☀️ Light</option>
-           <option value="dark">🌙 Dark</option>
-         </select>
+       <div class="master-toggle">
+         <span class="master-label" data-i18n="enabled">On</span>
+         <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
        </div>
-    </div>
+     </div>
 
     <!-- Tabs -->
     <div class="tabs">
@@ -633,27 +601,45 @@
          </div>
        </div>
 
-        <div class="section-title" data-i18n="privacySection">Privacy</div>
-        <div class="rows-card">
-          <div class="row">
-            <div class="label-wrap">
-              <span class="label">
-                <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
-                <span class="info-icon-wrapper">
-                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                  <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
-                </span>
-              </span>
-            </div>
-            <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div class="label-wrap">
-              <span class="label">
-                <span data-i18n="hideAds">Hide ads</span>
-                <span class="info-icon-wrapper">
-                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                  <span class="info-tooltip-text" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</span>
+         <div class="section-title" data-i18n="generalSection">General</div>
+         <div class="rows-card">
+           <div class="row">
+             <div class="label-wrap">
+               <span class="label">
+                 <span data-i18n="uiTheme">Instagram Theme</span>
+                 <span class="info-icon-wrapper">
+                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                   <span class="info-tooltip-text" data-i18n="uiThemeDesc">Force Instagram to use light, dark, or system theme preference.</span>
+                 </span>
+               </span>
+               <div class="desc" style="margin-top: 6px;">
+                 <select id="themeSelect" class="select" style="width: 100%;">
+                   <option value="auto" data-i18n="uiThemeAuto">Auto (System)</option>
+                   <option value="light" data-i18n="uiThemeLight">Light</option>
+                   <option value="dark" data-i18n="uiThemeDark">Dark</option>
+                 </select>
+               </div>
+             </div>
+           </div>
+           <div class="row">
+             <div class="label-wrap">
+               <span class="label">
+                 <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
+                 <span class="info-icon-wrapper">
+                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                   <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
+                 </span>
+               </span>
+             </div>
+             <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
+           </div>
+           <div class="row">
+             <div class="label-wrap">
+               <span class="label">
+                 <span data-i18n="hideAds">Hide ads</span>
+                 <span class="info-icon-wrapper">
+                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                   <span class="info-tooltip-text" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</span>
                 </span>
               </span>
             </div>
@@ -962,18 +948,30 @@
            </div>
            <label class="switch"><input id="grayscaleMode" type="checkbox" /><span class="slider"></span></label>
          </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="squareShape">Square Shaped</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="squareShapeDesc">Display all media in square format.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="squareShape" type="checkbox" /><span class="slider"></span></label>
-         </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="squareShape">Square Shaped</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="squareShapeDesc">Display all media in square format.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="squareShape" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideFloatingRepost">Hide Repost bubble</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideFloatingRepost" type="checkbox" /><span class="slider"></span></label>
+          </div>
        </div>
      </div>
 

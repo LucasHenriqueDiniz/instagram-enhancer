@@ -28,11 +28,12 @@ export type Settings = {
    hideComments: boolean;
    hideNotes: boolean;
    hideThreadsButton: boolean;
-   stopAutoplayFeedVideos: boolean;
-   // Bem-estar - Display
-   grayscaleMode: boolean;
-   squareShape: boolean;
-    font: string;
+    stopAutoplayFeedVideos: boolean;
+    // Bem-estar - Display
+    grayscaleMode: boolean;
+    squareShape: boolean;
+    hideFloatingRepost: boolean;
+     font: string;
     // Home - Privacy
     hideMessagesSeenStatus: boolean;
     // UI Theme
@@ -79,15 +80,16 @@ export type ExportStatus = {
 };
 
 export type Message =
-  | { type: "SETTINGS_UPDATED"; settings: Settings }
-  | { type: "DOWNLOAD_MEDIA"; url: string; filename?: string }
-  | { type: "EXPORT_START"; username: string; mode: ExportMode; delayMs: number }
-  | { type: "EXPORT_PAUSE" }
-  | { type: "EXPORT_CONTINUE" }
-  | { type: "EXPORT_RESET" }
-  | { type: "EXPORT_STATUS" }
-  | { type: "EXPORT_DOWNLOAD_CSV" }
-  | { type: "OPEN_EXPORT_PREFILL"; username: string };
+   | { type: "SETTINGS_UPDATED"; settings: Settings }
+   | { type: "DOWNLOAD_MEDIA"; url: string; filename?: string }
+   | { type: "EXPORT_START"; username: string; mode: ExportMode; delayMs: number }
+   | { type: "EXPORT_PAUSE" }
+   | { type: "EXPORT_CONTINUE" }
+   | { type: "EXPORT_RESET" }
+   | { type: "EXPORT_STATUS" }
+   | { type: "EXPORT_DOWNLOAD_CSV" }
+   | { type: "OPEN_EXPORT_PREFILL"; username: string }
+   | { type: "FORCE_INSTAGRAM_THEME"; theme: Settings["uiTheme"] };
 
 export type VersionCheckResult =
   | {

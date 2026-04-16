@@ -30,11 +30,12 @@ export const DEFAULT_SETTINGS: Settings = {
    hideComments: false,
    hideNotes: false,
    hideThreadsButton: false,
-   stopAutoplayFeedVideos: false,
-   // Bem-estar - Display
-   grayscaleMode: false,
-   squareShape: false,
-    font: "default",
+    stopAutoplayFeedVideos: false,
+    // Bem-estar - Display
+    grayscaleMode: false,
+    squareShape: false,
+    hideFloatingRepost: false,
+     font: "default",
     // Home - Privacy
     hideMessagesSeenStatus: false,
     // UI Theme
@@ -84,11 +85,12 @@ export async function getSettings(): Promise<Settings> {
       hideComments: Boolean(data.hideComments),
       hideNotes: Boolean(data.hideNotes),
       hideThreadsButton: Boolean(data.hideThreadsButton),
-      stopAutoplayFeedVideos: Boolean(data.stopAutoplayFeedVideos),
-      // Bem-estar - Display
-      grayscaleMode: Boolean(data.grayscaleMode),
-      squareShape: Boolean(data.squareShape),
-      font: typeof data.font === "string" ? data.font : "default",
+       stopAutoplayFeedVideos: Boolean(data.stopAutoplayFeedVideos),
+       // Bem-estar - Display
+       grayscaleMode: Boolean(data.grayscaleMode),
+       squareShape: Boolean(data.squareShape),
+       hideFloatingRepost: Boolean(data.hideFloatingRepost),
+       font: typeof data.font === "string" ? data.font : "default",
       // Home - Privacy
       hideMessagesSeenStatus: Boolean(data.hideMessagesSeenStatus),
       // UI Theme

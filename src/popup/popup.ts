@@ -606,10 +606,32 @@ function setupThemeSelector(settings: Settings): void {
     await patchSettings({ uiTheme: theme });
     settings.uiTheme = theme;
     applyTheme(theme);
+    // Force Instagram theme change
+    forceInstagramTheme(theme);
   });
 
   // Apply theme on load
   applyTheme(settings.uiTheme);
+  // Force Instagram theme on load
+  forceInstagramTheme(settings.uiTheme);
+}
+
+function forceInstagramTheme(theme: Settings["uiTheme"]): void {
+  // Send message to content script to force Instagram theme
+  try {
+    chrome.tabs.query({ url: "https://www.instagram.com/*" }, (tabs) => {
+      tabs.forEach((tab) => {
+        if (tab.id) {
+          chrome.tabs.sendMessage(tab.id, {
+            type: "FORCE_INSTAGRAM_THEME",
+            theme,
+          } as any);
+        }
+      });
+    });
+  } catch (error) {
+    console.error("Error forcing Instagram theme:", error);
+  }
 }
 
 function applyTheme(theme: Settings["uiTheme"]): void {
