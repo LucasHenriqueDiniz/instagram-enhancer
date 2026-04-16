@@ -1,33 +1,96 @@
 import type { Settings } from "./types";
 
 export const DEFAULT_SETTINGS: Settings = {
-  enabled: true,
-  autoSkip: true,
-  autoHoverCards: true,
-  language: "en",
-  repoOwner: "",
-  repoName: ""
-};
+   enabled: true,
+   showDownloadButton: false,
+   showDownloadButtonForVideos: false,
+   showDownloadButtonForImages: false,
+   showDownloadButtonForStories: false,
+   showOpenButton: false,
+   enableVideoControls: false,
+   showMediaBarOnFeed: false,
+   showMediaBarOnStories: false,
+   showMediaBarOnPosts: false,
+   showFullscreenButton: false,
+   rememberVideoVolume: false,
+   pauseVideoWhenLeaveWindow: false,
+   hideSponsored: false,
+   hideAds: false,
+   showProfileExportShortcut: false,
+   exportRiskConsent: false,
+   exportMinDelayMs: 1200,
+   language: "auto",
+   // Bem-estar - Reels & Stories
+   hideReels: false,
+   hideExplore: false,
+   hideStories: false,
+   hideStoriesMainPage: false,
+   // Bem-estar - Privacy & Reduction
+   hideVanityMetrics: false,
+   hideComments: false,
+   hideNotes: false,
+   hideThreadsButton: false,
+   stopAutoplayFeedVideos: false,
+   // Bem-estar - Display
+   grayscaleMode: false,
+   squareShape: false,
+   font: "default",
+   // Home - Privacy
+   hideMessagesSeenStatus: false,
+ };
 
 export async function getSettings(): Promise<Settings> {
-  const data = await chrome.storage.sync.get(DEFAULT_SETTINGS);
-  return {
-    enabled: Boolean(data.enabled),
-    autoSkip: Boolean(data.autoSkip),
-    autoHoverCards: Boolean(data.autoHoverCards),
-    language:
-      data.language === "en" ||
-      data.language === "pt_BR" ||
-      data.language === "es" ||
-      data.language === "fr" ||
-      data.language === "de" ||
-      data.language === "auto"
-        ? data.language
-        : "auto",
-    repoOwner: String(data.repoOwner ?? "").trim(),
-    repoName: String(data.repoName ?? "").trim()
-  };
-}
+   const data = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+   return {
+     enabled: Boolean(data.enabled),
+     showDownloadButton: Boolean(data.showDownloadButton),
+     showDownloadButtonForVideos: Boolean(data.showDownloadButtonForVideos),
+     showDownloadButtonForImages: Boolean(data.showDownloadButtonForImages),
+     showDownloadButtonForStories: Boolean(data.showDownloadButtonForStories),
+     showOpenButton: Boolean(data.showOpenButton),
+     enableVideoControls: Boolean(data.enableVideoControls),
+     showMediaBarOnFeed: Boolean(data.showMediaBarOnFeed),
+     showMediaBarOnStories: Boolean(data.showMediaBarOnStories),
+     showMediaBarOnPosts: Boolean(data.showMediaBarOnPosts),
+     showFullscreenButton: Boolean(data.showFullscreenButton),
+     rememberVideoVolume: Boolean(data.rememberVideoVolume),
+     pauseVideoWhenLeaveWindow: Boolean(data.pauseVideoWhenLeaveWindow),
+     hideSponsored: Boolean(data.hideSponsored),
+     hideAds: Boolean(data.hideAds),
+     showProfileExportShortcut: Boolean(data.showProfileExportShortcut),
+     exportRiskConsent: Boolean(data.exportRiskConsent),
+     exportMinDelayMs:
+       typeof data.exportMinDelayMs === "number" && Number.isFinite(data.exportMinDelayMs)
+         ? Math.max(1200, Math.min(15000, Math.floor(data.exportMinDelayMs)))
+         : 1200,
+     language:
+       data.language === "en" ||
+       data.language === "pt_BR" ||
+       data.language === "es" ||
+       data.language === "fr" ||
+       data.language === "de" ||
+       data.language === "auto"
+         ? data.language
+         : "auto",
+     // Bem-estar - Reels & Stories
+     hideReels: Boolean(data.hideReels),
+     hideExplore: Boolean(data.hideExplore),
+     hideStories: Boolean(data.hideStories),
+     hideStoriesMainPage: Boolean(data.hideStoriesMainPage),
+      // Bem-estar - Privacy & Reduction
+      hideVanityMetrics: Boolean(data.hideVanityMetrics),
+      hideComments: Boolean(data.hideComments),
+      hideNotes: Boolean(data.hideNotes),
+      hideThreadsButton: Boolean(data.hideThreadsButton),
+      stopAutoplayFeedVideos: Boolean(data.stopAutoplayFeedVideos),
+      // Bem-estar - Display
+     grayscaleMode: Boolean(data.grayscaleMode),
+     squareShape: Boolean(data.squareShape),
+     font: typeof data.font === "string" ? data.font : "default",
+     // Home - Privacy
+     hideMessagesSeenStatus: Boolean(data.hideMessagesSeenStatus),
+   };
+ }
 
 export async function saveSettings(settings: Settings): Promise<void> {
   await chrome.storage.sync.set(settings);

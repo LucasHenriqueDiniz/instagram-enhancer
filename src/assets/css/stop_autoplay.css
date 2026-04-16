@@ -1,0 +1,29 @@
+/* Stop autoplay of feed videos */
+
+/* Prevent video autoplay */
+video {
+  autoplay: none !important;
+}
+
+/* Remove autoplay attribute */
+[autoplay] {
+  autoplay: none !important;
+}
+
+/* Pause all videos immediately */
+article video,
+div[role="main"] video {
+  animation: none !important;
+}
+
+/* Stop video playback on feed */
+article video[autoplay],
+article video[controls] {
+  autoplay: false !important;
+}
+
+/* Mute autoplay by intercepting play */
+video[muted],
+video[autoplay] {
+  autoplay: none !important;
+}

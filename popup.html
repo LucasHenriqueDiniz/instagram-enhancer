@@ -3,192 +3,1028 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-i18n="popupTitle">Hypixel Daily Skip</title>
+    <title data-i18n="popupTitle">Instagram Enhancer</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #f5f7fb;
+        --bg: #f7f3ef;
         --card: #ffffff;
-        --text: #17202a;
-        --muted: #5f6b7a;
-        --accent: #1066d1;
-        --border: #d9e1ec;
+        --text: #1a1614;
+        --muted: #7a6f68;
+        --accent: #d4521e;
+        --accent-2: #e8784a;
+        --accent-soft: #fbeee8;
+        --accent-border: #f0c4ae;
+        --border: #e8e0d8;
+        --border-soft: #f0ebe4;
+        --green: #2d7a4f;
+        --green-soft: #e8f5ee;
+        --surface: #fdfaf7;
+        --shadow: 0 1px 3px rgba(60,30,10,0.06), 0 4px 16px rgba(60,30,10,0.06);
       }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
       body {
-        margin: 0;
-        min-width: 320px;
-        padding: 8px;
-        box-sizing: border-box;
-        background: radial-gradient(circle at top right, #e7f1ff 0%, var(--bg) 60%);
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        width: 380px;
+        background: var(--bg);
         color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
       }
-      .wrap {
-        padding: 0;
+
+      /* ── Header ── */
+      .header {
+        padding: 14px 16px 12px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
-      .card {
+      .logo {
+        width: 34px; height: 34px;
+        background: linear-gradient(135deg, #d4521e 0%, #e8784a 50%, #f0a070 100%);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+      }
+      .logo svg { width: 18px; height: 18px; fill: white; }
+      .header-text { flex: 1; }
+      .header-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.01em;
+        data-i18n: "popupTitle";
+      }
+      .header-sub {
+        font-size: 10.5px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        letter-spacing: 0.02em;
+      }
+      .master-toggle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .master-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* ── Tabs ── */
+        .tabs {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 0;
+          background: var(--card);
+          border-bottom: 1px solid var(--border);
+          padding: 0 12px;
+        }
+      .tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        padding: 10px 4px 9px;
+        font-size: 11.5px;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s, border-color 0.15s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .tab-btn svg { width: 14px; height: 14px; opacity: 0.6; transition: opacity 0.15s; }
+      .tab-btn.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+       .tab-btn.active svg { opacity: 1; }
+       .tab-btn:hover:not(.active) { color: var(--text); }
+
+       /* ── Export Sub-Tab Buttons ── */
+       .export-subtab-btn {
+         border: none;
+         background: transparent;
+         color: var(--muted);
+         padding: 10px 4px 9px;
+         font-size: 11.5px;
+         font-weight: 500;
+         font-family: 'DM Sans', sans-serif;
+         cursor: pointer;
+         border-bottom: 2px solid transparent;
+         transition: color 0.15s, border-color 0.15s;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         gap: 3px;
+       }
+       .export-subtab-btn.active {
+         color: var(--accent);
+         border-bottom-color: var(--accent);
+       }
+       .export-subtab-btn:hover:not(.active) { color: var(--text); }
+
+       /* ── Panel ── */
+       .panel { 
+         padding: 12px 14px 14px; 
+         display: none; 
+         overflow-y: auto;
+         overflow-x: hidden;
+         max-height: 420px;
+       }
+       .panel.active { display: block; }
+       
+       /* Custom scrollbar */
+       .panel::-webkit-scrollbar {
+         width: 6px;
+       }
+       .panel::-webkit-scrollbar-track {
+         background: transparent;
+       }
+       .panel::-webkit-scrollbar-thumb {
+         background: var(--border);
+         border-radius: 3px;
+       }
+       .panel::-webkit-scrollbar-thumb:hover {
+         background: var(--muted);
+       }
+
+      /* ── Home panel ── */
+      .home-master {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 16px;
-        overflow: hidden;
-        padding: 12px;
-        box-shadow: 0 8px 24px rgba(19, 44, 81, 0.12);
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        box-shadow: var(--shadow);
       }
+      .home-master-info {}
+      .home-master-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.01em;
+      }
+      .home-master-desc {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .status-dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: #ccc;
+        display: inline-block;
+        margin-right: 5px;
+        transition: background 0.2s;
+      }
+      .status-dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+      .open-options-btn {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.15s, color 0.15s;
+      }
+      .open-options-btn:hover { background: var(--card); color: var(--text); }
+      .open-options-btn svg { width: 13px; height: 13px; opacity: 0.5; }
+
+      /* ── Settings rows ── */
+      .section-title {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 8px;
+        padding: 0 2px;
+      }
+
+       .rows-card {
+         background: var(--card);
+         border: 1px solid var(--border);
+         border-radius: 12px;
+         overflow: visible;
+         box-shadow: var(--shadow);
+       }
+
       .row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding: 8px 0;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border-soft);
+        transition: background 0.1s;
       }
+      .row:last-child { border-bottom: none; }
+      .row:hover { background: var(--surface); }
+
+      .label-wrap { flex: 1; min-width: 0; }
+      .label {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.35;
+        margin-top: 1px;
+      }
+
+      /* ── Toggle switch ── */
       .switch {
         position: relative;
-        display: inline-block;
-        width: 42px;
-        height: 24px;
+        display: inline-flex;
+        flex-shrink: 0;
+        width: 40px; height: 22px;
       }
-      .switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
+      .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
       .slider {
         position: absolute;
-        cursor: pointer;
         inset: 0;
-        background: #c8d3e3;
-        transition: 0.2s;
-        border-radius: 30px;
+        border-radius: 999px;
+        background: #ddd7d0;
+        transition: background 0.2s;
+        cursor: pointer;
       }
       .slider:before {
         content: "";
         position: absolute;
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        top: 3px;
-        background: #fff;
-        transition: 0.2s;
+        width: 16px; height: 16px;
+        left: 3px; top: 3px;
         border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
       }
-      .switch input:checked + .slider {
-        background: var(--accent);
-      }
-      .switch input:checked + .slider:before {
-        transform: translateX(18px);
-      }
-      .label {
-        font-size: 13px;
-      }
-      .hint {
-        font-size: 12px;
+      .switch input:checked + .slider { background: var(--accent); }
+      .switch input:checked + .slider:before { transform: translateX(18px); }
+
+      /* ── Export panel ── */
+      .export-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+      .field-label {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
         color: var(--muted);
+        margin-bottom: 4px;
       }
-      .status {
-        margin-top: 10px;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .support {
-        margin-top: 12px;
-        padding: 12px;
-        border-radius: 12px;
-        border: 1px solid #bed7fb;
-        background: linear-gradient(135deg, #f5f9ff 0%, #deecff 100%);
-      }
-      .support-title {
-        margin: 0;
-        font-size: 14px;
-        font-weight: 700;
-      }
-      .support-desc {
-        margin: 6px 0 10px;
-        color: #2b4769;
-        font-size: 12px;
-        line-height: 1.4;
-      }
-      .support-link {
-        display: inline-block;
-        text-decoration: none;
+      .input, .select {
+        width: 100%;
+        border: 1px solid var(--border);
         border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
-        font-weight: 700;
-        font-size: 12px;
         padding: 8px 10px;
+        background: var(--card);
+        color: var(--text);
+        font-size: 12.5px;
+        font-family: 'DM Sans', sans-serif;
+        outline: none;
+        transition: border-color 0.15s;
       }
-      .footer {
-        margin: 12px -12px -12px;
+      .input:focus, .select:focus { border-color: var(--accent); }
+
+      .risk-box {
+        background: #fff8f5;
+        border: 1px solid var(--accent-border);
+        border-radius: 10px;
         padding: 10px 12px;
-        border-top: 1px solid #e5ecf7;
-        background: #f8fbff;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+        margin-bottom: 10px;
       }
-      .footer-link {
-        color: #284a74;
-        text-decoration: none;
+      .risk-box .row { padding: 0; border: none; background: transparent; }
+      .risk-box .row:hover { background: transparent; }
+      .risk-title {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #a83a10;
+        margin-bottom: 2px;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
         font-size: 12px;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .btn:hover { background: var(--surface); }
+      .btn.primary {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        color: var(--accent);
         font-weight: 600;
       }
-      .github-btn {
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 700;
-        color: #fff;
-        background: #1d2733;
+      .btn.primary:hover { background: #f7ddd2; }
+
+      .progress {
+        height: 4px;
+        border-radius: 99px;
+        background: var(--border);
+        overflow: hidden;
+        margin: 8px 0 6px;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--accent-2), var(--accent));
+        border-radius: 99px;
+        transition: width 220ms ease;
+      }
+      .progress-bar.running {
+        background-image: repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 4px,
+          rgba(255,255,255,0.25) 4px,
+          rgba(255,255,255,0.25) 8px
+        );
+        animation: igProg 0.8s linear infinite;
+        background-size: 200% 100%;
+      }
+      @keyframes igProg {
+        to { background-position: 100% 0; }
+      }
+
+      .export-status {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .code-status {
+        margin-top: 6px;
+        padding: 8px 10px;
         border-radius: 8px;
-        padding: 7px 10px;
-      }
-      select {
-        width: 150px;
-        padding: 5px;
-        border-radius: 6px;
         border: 1px solid var(--border);
+        background: #fdfaf7;
+        font: 11px/1.4 'DM Mono', monospace;
+        color: #6a5a52;
+        max-height: 90px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
       }
+
+      /* ── Footer ── */
+      .footer {
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .footer-lang {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .footer-lang-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .footer-lang select {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 6px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 11px;
+        font-family: 'DM Sans', sans-serif;
+        outline: none;
+      }
+      .status {
+        font-size: 11px;
+        color: var(--muted);
+        min-height: 14px;
+      }
+      .github-link {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+      }
+      .github-link:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+       /* ── Export Sub-tabs ── */
+       [data-export-panel] { display: none; }
+       [data-export-panel]:not([hidden]) { display: block; }
+
+       /* ── Info Icons ── */
+       .info-icon-wrapper {
+         position: relative;
+         display: inline-block;
+         margin-left: 6px;
+         vertical-align: middle;
+       }
+       .info-icon-btn {
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         width: 16px;
+         height: 16px;
+         border-radius: 50%;
+         border: 1.5px solid var(--muted);
+         color: var(--muted);
+         font-size: 11px;
+         font-weight: 600;
+         cursor: help;
+         background: transparent;
+         padding: 0;
+         margin: 0;
+         transition: all 0.15s;
+       }
+       .info-icon-btn:hover {
+         border-color: var(--accent);
+         color: var(--accent);
+       }
+       .info-tooltip-text {
+         position: absolute;
+         bottom: calc(100% + 10px);
+         left: 50%;
+         transform: translateX(-50%);
+         background: var(--text);
+         color: var(--card);
+         padding: 10px 12px;
+         border-radius: 6px;
+         font-size: 12px;
+         line-height: 1.4;
+         white-space: normal;
+         min-width: 250px;
+         max-width: 300px;
+         opacity: 0;
+         pointer-events: none;
+         transition: opacity 0.2s;
+         z-index: 10000;
+         visibility: hidden;
+         box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+       }
+       .info-icon-wrapper:hover .info-tooltip-text {
+         opacity: 1;
+         visibility: visible;
+       }
+       .info-tooltip-text::after {
+         content: "";
+         position: absolute;
+         top: 100%;
+         left: 50%;
+         transform: translateX(-50%);
+         border: 6px solid transparent;
+         border-top-color: var(--text);
+       }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <div class="card">
-        <div class="row">
-          <span class="label" data-i18n="enabled">Enable automation</span>
-          <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
-        </div>
-        <div class="row">
-          <span class="label" data-i18n="autoSkip">Auto skip video</span>
-          <label class="switch"><input id="autoSkip" type="checkbox" /><span class="slider"></span></label>
-        </div>
-        <div class="row">
-          <span class="label" data-i18n="autoHoverCards">Auto hover cards</span>
-          <label class="switch"><input id="autoHoverCards" type="checkbox" /><span class="slider"></span></label>
-        </div>
-        <div class="row">
-          <span class="label" data-i18n="language">Language</span>
-          <select id="language">
-            <option value="auto" data-i18n="languageAuto">Auto (browser)</option>
-            <option value="en" data-i18n="languageEn">English</option>
-            <option value="pt_BR" data-i18n="languagePtBr">Portuguese (BR)</option>
-            <option value="es" data-i18n="languageEs">Spanish</option>
-            <option value="fr" data-i18n="languageFr">French</option>
-            <option value="de" data-i18n="languageDe">German</option>
-          </select>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      </div>
+      <div class="header-text">
+        <div class="header-title" data-i18n="popupTitle">Instagram Enhancer</div>
+        <div class="header-sub">enhancement suite</div>
+      </div>
+      <div class="master-toggle">
+        <span class="master-label" data-i18n="enabled">On</span>
+        <label class="switch"><input id="enabled" type="checkbox" /><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab-target="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        <span data-i18n="tabHome">Home</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab-target="download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-i18n="tabDownload">Download</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab-target="media">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <span data-i18n="tabMedia">Media</span>
+      </button>
+       <button type="button" class="tab-btn" data-tab-target="wellbeing">
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+         <span data-i18n="tabBemEstar">Bem-estar</span>
+       </button>
+       <button type="button" class="tab-btn" data-tab-target="export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-i18n="tabExport">Export</span>
+        </button>
+     </div>
+
+     <!-- HOME -->
+     <div class="panel active" data-tab-panel="home" id="panel-home">
+       <div class="home-master">
+         <div class="home-master-info">
+           <div class="home-master-title">
+             <span class="status-dot" id="masterDot"></span>
+             Extension active
+           </div>
+           <div class="home-master-desc">Master toggle is in the header →</div>
+         </div>
+       </div>
+
+        <div class="section-title" data-i18n="privacySection">Privacy</div>
+        <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideAds">Hide ads</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideAds" type="checkbox" /><span class="slider"></span></label>
+          </div>
         </div>
 
-        <div class="support">
-          <p class="support-title" data-i18n="supportTitle">Make a donation</p>
-          <p class="support-desc" data-i18n="supportDesc">If this extension helps you, consider donating to keep updates coming.</p>
-          <a class="support-link" data-i18n="supportButton" href="https://lucashdo.com/support" target="_blank" rel="noreferrer">Donate</a>
+       <button class="open-options-btn" id="openExportBtn" type="button" data-switch-tab="export">
+         Go to Export
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+       </button>
+
+       <button class="open-options-btn" id="openOptionsBtn" type="button">
+         Open full settings
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
+       </button>
+     </div>
+
+    <!-- DOWNLOAD -->
+     <div class="panel" data-tab-panel="download" id="panel-download">
+       <div class="section-title" data-i18n="tabDownload">Download options</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showDownloadButton">Show media buttons</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="showDownloadButtonDesc">Adds download button to photos and videos.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showDownloadButton" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showOpenButton">Show open button</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="showOpenButtonDesc">Opens media in a new tab.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showOpenButton" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showDownloadButtonForVideos">Download for videos</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Allows downloading video content from Instagram.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showDownloadButtonForVideos" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showDownloadButtonForImages">Download for images</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Allows downloading image content from Instagram.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showDownloadButtonForImages" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showDownloadButtonForStories">Download for stories</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Allows downloading stories content from Instagram.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showDownloadButtonForStories" type="checkbox" /><span class="slider"></span></label>
+         </div>
+       </div>
+     </div>
+
+    <!-- MEDIA -->
+     <div class="panel" data-tab-panel="media" id="panel-media">
+       <div class="section-title" data-i18n="tabMedia">Media controls</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="enableVideoControls">Enable video controls</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="enableVideoControlsDesc">Custom play/seek/fullscreen bar.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="enableVideoControls" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showMediaBarOnFeed">Media bar on feed</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Show media controls on feed videos.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showMediaBarOnFeed" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showMediaBarOnStories">Media bar on stories</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Show media controls on stories.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showMediaBarOnStories" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showMediaBarOnPosts">Media bar on posts</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Show media controls on individual posts.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showMediaBarOnPosts" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="showFullscreenButton">Fullscreen button</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Show fullscreen button in media controls.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="showFullscreenButton" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="rememberVideoVolume">Remember volume</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text">Remembers your last video volume level.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="rememberVideoVolume" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause video on tab blur.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="pauseVideoWhenLeaveWindow" type="checkbox" /><span class="slider"></span></label>
+         </div>
+        </div>
+     </div>
+
+     <!-- WELLBEING -->
+     <div class="panel" data-tab-panel="wellbeing" id="panel-wellbeing">
+       <div class="section-title" data-i18n="wellbeingReelsStories">Reels & Stories</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideReels">Hide Reels</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideReelsDesc">Remove reels section and hide reels videos from feed.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideReels" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideExplore">Hide Explore</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideExploreDesc">Hide explore page and redirect to home.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideExplore" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideStories">Hide Stories (everywhere)</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideStoriesDesc">Remove stories from all places on Instagram.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideStories" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideStoriesMainPage">Hide Stories (main page only)</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideStoriesMainPageDesc">Remove stories only from main feed.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideStoriesMainPage" type="checkbox" /><span class="slider"></span></label>
+         </div>
+       </div>
+
+       <div class="section-title" data-i18n="wellbeingPrivacyReduction">Privacy & Reduction</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideVanityMetrics">Hide Vanity Metrics</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideVanityMetricsDesc">Hide likes, followers count, and view counts.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideVanityMetrics" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideComments">Hide Comments</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideCommentsDesc">Hide comment sections on posts.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideComments" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideNotes">Hide Notes</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideNotesDesc">Hide notes feature.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideNotes" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideThreadsButton">Hide Threads Button</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideThreadsButton" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="stopAutoplayFeedVideos">Stop autoplay feed videos</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="stopAutoplayFeedVideosDesc">Prevent videos from auto-playing while scrolling feed.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="stopAutoplayFeedVideos" type="checkbox" /><span class="slider"></span></label>
+          </div>
         </div>
 
-        <div class="status" id="status"></div>
+        <div class="section-title" data-i18n="wellbeingDisplay">Display</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="grayscaleMode">Grayscale</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="grayscaleModeDesc">Convert Instagram to grayscale mode.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="grayscaleMode" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="squareShape">Square Shaped</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="squareShapeDesc">Display all media in square format.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="squareShape" type="checkbox" /><span class="slider"></span></label>
+         </div>
+       </div>
+     </div>
 
-        <div class="footer">
-          <a class="footer-link" href="https://github.com/LucasHenriqueDiniz" target="_blank" rel="noreferrer">LucasHenriqueDiniz</a>
-          <a class="github-btn" href="https://github.com/LucasHenriqueDiniz" target="_blank" rel="noreferrer">GitHub</a>
+     <!-- EXPORT -->
+    <div class="panel" data-tab-panel="export" id="panel-export">
+      <!-- Export Sub-tabs: Followers vs Comments -->
+      <div class="tabs" style="grid-template-columns: 1fr 1fr; gap: 0; background: transparent; border-bottom: 1px solid var(--border); padding: 0; margin-bottom: 12px;">
+        <button type="button" class="export-subtab-btn active" data-export-subtab="followers">
+          <span data-i18n="exportFollowers">Followers</span>
+        </button>
+        <button type="button" class="export-subtab-btn" data-export-subtab="comments">
+          <span data-i18n="tabComments">Comments</span>
+        </button>
+      </div>
+
+       <!-- FOLLOWERS SUB-TAB -->
+        <div data-export-panel="followers">
+         <div class="risk-box">
+           <div class="risk-title" data-i18n="exportRiskConsent">⚠ Risk consent</div>
+           <div class="row">
+             <div class="label-wrap"><span class="desc" data-i18n="exportRiskConsentDesc">Aggressive scraping can trigger temporary blocks.</span></div>
+             <label class="switch"><input id="exportRiskConsent" type="checkbox" /><span class="slider"></span></label>
+           </div>
+         </div>
+
+         <div class="export-fields">
+           <div>
+             <div class="field-label" data-i18n="exportTarget">Profile</div>
+             <input id="exportUsername" class="input" type="text" placeholder="@instagram" />
+           </div>
+           <div>
+             <div class="field-label" data-i18n="exportMode">Type</div>
+             <select id="exportMode" class="select">
+               <option value="followers" data-i18n="exportFollowers">Followers</option>
+               <option value="following" data-i18n="exportFollowing">Following</option>
+             </select>
+           </div>
+         </div>
+
+        <div class="btn-row" id="exportBtnRow">
+           <button id="exportStart" class="btn primary" type="button" data-i18n="exportStart">Start</button>
+           <button id="exportPause" class="btn" type="button" data-i18n="exportPause" style="display: none;">Pause</button>
+           <button id="exportContinue" class="btn" type="button" data-i18n="exportContinue" style="display: none;">Continue</button>
+           <button id="exportCancel" class="btn" type="button" data-i18n="exportReset">Cancel</button>
+           <button id="exportDownload" class="btn primary" type="button" style="display: none;">⬇ Download</button>
+         </div>
+
+        <div class="progress"><div id="exportProgressBar" class="progress-bar"></div></div>
+        <div id="exportState" class="export-status"></div>
+      </div>
+
+        <!-- COMMENTS SUB-TAB -->
+        <div data-export-panel="comments" hidden>
+         <div class="risk-box">
+           <div class="risk-title" data-i18n="exportRiskConsent">⚠ Risk consent</div>
+           <div class="row">
+             <div class="label-wrap"><span class="desc" data-i18n="exportRiskConsentDesc">Aggressive scraping can trigger temporary blocks.</span></div>
+             <label class="switch"><input id="commentRiskConsent" type="checkbox" /><span class="slider"></span></label>
+           </div>
+         </div>
+
+         <div class="export-fields">
+           <div>
+             <div class="field-label" data-i18n="commentExportPostUrl">Instagram post URL</div>
+             <input id="commentPostUrl" class="input" type="text" placeholder="https://instagram.com/p/POST_ID/" />
+           </div>
+         </div>
+
+        <div class="btn-row">
+          <button id="commentFetchBtn" class="btn primary" type="button" data-i18n="commentExportExportComments">Fetch comments</button>
+          <button id="commentLoadMore" class="btn" type="button" data-i18n="commentExportLoadMore" style="display: none;">Load more</button>
+          <button id="commentReset" class="btn" type="button" data-i18n="exportReset">Reset</button>
+        </div>
+
+        <div class="progress"><div id="commentProgressBar" class="progress-bar"></div></div>
+        <div id="commentStatus" class="export-status"></div>
+
+        <div style="margin-top: 12px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);">
+          <div id="commentsList" style="padding: 8px 0;"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="commentDownloadJson" class="btn" type="button" data-i18n="commentExportDownloadJson" style="display: none;">Download JSON</button>
+          <button id="commentDownloadCsv" class="btn" type="button" data-i18n="commentExportDownloadCsv" style="display: none;">Download CSV</button>
         </div>
       </div>
     </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-lang">
+        <select id="language">
+          <option value="auto" data-i18n="languageAuto">Auto</option>
+          <option value="en" data-i18n="languageEn">EN</option>
+          <option value="pt_BR" data-i18n="languagePtBr">PT-BR</option>
+          <option value="es" data-i18n="languageEs">ES</option>
+          <option value="fr" data-i18n="languageFr">FR</option>
+          <option value="de" data-i18n="languageDe">DE</option>
+        </select>
+      </div>
+      <div class="status" id="status"></div>
+      <a class="github-link" href="https://github.com/LucasHenriqueDiniz/instagram-enhancer" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+
+    <script src="dist/popup/inline.js"></script>
     <script src="dist/popup/popup.js"></script>
   </body>
 </html>
