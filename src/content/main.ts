@@ -2088,39 +2088,48 @@ function hideSponsored(): void {
     return /^(Repostar|Repost)$/i.test(label);
   }
 
-  function findFloatingRepostContainer(article: HTMLElement): HTMLElement | null {
-    if (!article) return null;
+   function findFloatingRepostContainer(article: HTMLElement): HTMLElement | null {
+     if (!article) return null;
 
-    const repostIcons = Array.from(article.querySelectorAll("svg")).filter((svg) => {
-      return isRepostIcon(svg as SVGElement) && !svg.closest("section");
-    });
+     // Find all SVG elements with "Repostar" label
+     const allRepostSvgs = Array.from(article.querySelectorAll("svg")).filter((svg) => {
+       return isRepostIcon(svg as SVGElement);
+     });
 
-    for (const icon of repostIcons) {
-      let el = icon.parentElement;
-      let best: HTMLElement | null = null;
+     // Find which ones are NOT in a section (action bar)
+     for (const svg of allRepostSvgs) {
+       if (svg.closest("section")) {
+         // This is in the action bar, skip it
+         continue;
+       }
 
-      while (el && el !== article) {
-        const hasRepostIcon = Array.from(el.querySelectorAll("svg")).some((s) =>
-          isRepostIcon(s as SVGElement)
-        );
-        const hasEmptyAvatar = !!el.querySelector('img[alt=""]');
-        const isInsideActionBar = !!el.closest("section");
-        const containsActionBar = !!el.querySelector("section");
+       // This SVG is NOT in a section - it's the floating repost button
+       // Find the clickable container element
+       let element = svg.parentElement;
+       while (element && element !== article) {
+         // Look for a button-like element or the smallest container with role="button"
+         if (
+           element.tagName === "BUTTON" ||
+           element.getAttribute("role") === "button" ||
+           element.hasAttribute("tabindex")
+         ) {
+           // Keep going up to find the true floating container
+           const parent = element.parentElement;
+           if (parent && parent !== article && !parent.querySelector("section")) {
+             element = parent;
+           } else {
+             return element;
+           }
+         }
+         element = element.parentElement;
+       }
 
-        if (hasRepostIcon && hasEmptyAvatar && !isInsideActionBar && !containsActionBar) {
-          best = el;
-          el = el.parentElement;
-          continue;
-        }
+       // If we found a floating repost button, hide its container
+       return svg.closest("div[role='button'], button, [tabindex]") || svg.parentElement;
+     }
 
-        break;
-      }
-
-      if (best) return best;
-    }
-
-    return null;
-  }
+     return null;
+   }
 
   function hideFloatingRepost(article: HTMLElement): boolean {
     const overlay = findFloatingRepostContainer(article);
