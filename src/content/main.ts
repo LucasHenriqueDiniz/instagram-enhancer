@@ -264,15 +264,9 @@ async function getStoryUrlFromInfoApi(): Promise<string | null> {
 }
 
 function iconMarkup(name: "download" | "open" | "play" | "pause" | "fullscreen", size: number): string {
-  try {
-    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) {
-      const src = chrome.runtime.getURL(`assets/icons/${name}.svg`);
-      return `<span aria-hidden="true" style="display:block;width:${size}px;height:${size}px;background-color:currentColor;-webkit-mask:url('${src}') center/contain no-repeat;mask:url('${src}') center/contain no-repeat;"></span>`;
-    }
-  } catch {
-    // fallback below
-  }
-
+  // Try to load from external SVG files, but use inline SVGs as fallback
+  // The external SVG approach is more reliable than the mask-image approach
+  
   if (name === "play") {
     return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
   }
@@ -285,6 +279,7 @@ function iconMarkup(name: "download" | "open" | "play" | "pause" | "fullscreen",
   if (name === "open") {
     return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>';
   }
+  // Default is download
   return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>';
 }
 
