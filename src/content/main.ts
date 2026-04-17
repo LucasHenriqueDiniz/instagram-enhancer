@@ -6,6 +6,7 @@ import * as domUtils from "./lib/dom-utils";
 import * as uiUtils from "./lib/ui-utils";
 import { infoCache, mediaIdCache } from "./lib/cache-manager";
 import * as videoControls from "./features/video-controls";
+import * as volumeModule from "./features/volume";
 
 const LOG = "[Instagram Enhancer]";
 
@@ -144,28 +145,12 @@ function anyVideoWasPlaying(): boolean {
   return videos.some((video) => !video.paused && !video.ended);
 }
 
-function resumeTargetVideo(): HTMLVideoElement | null {
-  const current = activeVideo();
-  if (current) return current;
-  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video"));
-  return videos.find((video) => isVisible(video)) || videos[0] || null;
-}
-
-function markUserVolumeIntent(): void {
-  userVolumeIntentUntil = Date.now() + 1200;
-}
-
-function isUserVolumeIntentRecent(): boolean {
-  return Date.now() <= userVolumeIntentUntil;
-}
-
-function markUserPauseIntent(): void {
-  userPauseIntentUntil = Date.now() + 1200;
-}
-
-function isUserPauseIntentRecent(): boolean {
-  return Date.now() <= userPauseIntentUntil;
-}
+// Volume intent tracking - now in volumeModule, but we keep shortcuts for calls from video-controls
+const markUserVolumeIntent = volumeModule.markUserVolumeIntent;
+const isUserVolumeIntentRecent = volumeModule.isUserVolumeIntentRecent;
+const markUserPauseIntent = volumeModule.markUserPauseIntent;
+const isUserPauseIntentRecent = volumeModule.isUserPauseIntentRecent;
+const resumeTargetVideo = volumeModule.resumeTargetVideo;
 
 function markPlaybackActivity(): void {
   lastPlaybackActivityAt = Date.now();
@@ -456,29 +441,8 @@ function toggleActiveVideoPlayback(): void {
   }
 }
 
-function startResumeRetry(): void {
-  window.clearInterval(resumeRetryTimer);
-  if (!settings.enabled || settings.pauseVideoWhenLeaveWindow || !wasPlayingBeforeHide) return;
-
-  let attempts = 0;
-  resumeRetryTimer = window.setInterval(() => {
-    attempts += 1;
-    const video = resumeTargetVideo();
-    if (video && video.paused) {
-      void video.play().catch(() => {
-        // keep retrying briefly
-      });
-    }
-    enforceActiveVideoVolume();
-
-    if (attempts >= 12 || (video && !video.paused)) {
-      window.clearInterval(resumeRetryTimer);
-      resumeRetryTimer = 0;
-      wasPlayingBeforeHide = false;
-    }
-  }, 180);
-}
-
+// startResumeRetry moved to volumeModule
+const startResumeRetry = volumeModule.startResumeRetry;
 
 function queryHas(root: ParentNode, selector: string, has: string): HTMLElement | null {
   const nodes = root.querySelectorAll<HTMLElement>(selector);
@@ -978,83 +942,11 @@ function downloadResource(url: string, filename: string): void {
     });
 }
 
-function setupVolumeMemory(): void {
-  document.addEventListener(
-    "volumechange",
-    (event) => {
-      if (!settings.enabled || !settings.rememberVideoVolume) return;
-      const target = event.target;
-      if (!(target instanceof HTMLVideoElement)) return;
-
-      if (enforcingVolume) return;
-
-      const suspiciousAutoMute =
-        !isUserVolumeIntentRecent() &&
-        target.muted &&
-        target.volume === 0 &&
-        lastVolume > 0 &&
-        lastMuted === false;
-
-      if (suspiciousAutoMute) {
-        reinforceVideoVolume(target);
-        return;
-      }
-
-      lastVolume = target.volume;
-      lastMuted = target.muted;
-      window.clearTimeout(volumeSaveTimer);
-      volumeSaveTimer = window.setTimeout(() => {
-        const storageArea = getLocalStorageArea();
-        if (!storageArea) return;
-        void storageArea.set({ igEnhancerVolume: lastVolume, igEnhancerMuted: lastMuted });
-      }, 250);
-    },
-    true
-  );
-}
-
-function applyVolumeMemory(): void {
-  if (!settings.enabled || !settings.rememberVideoVolume) return;
-  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video"));
-  videos.forEach((video) => {
-    if (video.dataset.igEnhancerVolumeApplied === "1") return;
-    video.volume = lastVolume;
-    if (lastMuted || hasUserGesture || !video.muted) {
-      video.muted = lastMuted;
-    }
-    video.dataset.igEnhancerVolumeApplied = "1";
-  });
-}
-
-function enforceActiveVideoVolume(): void {
-  if (!settings.enabled || !settings.rememberVideoVolume) return;
-  const video = activeVideo();
-  if (!video) return;
-  reinforceVideoVolume(video);
-}
-
-function reinforceVideoVolume(video: HTMLVideoElement, attempts = 4): void {
-  if (!settings.enabled || !settings.rememberVideoVolume) return;
-  const expectedVolume = Math.max(0, Math.min(1, lastVolume));
-  enforcingVolume = true;
-  if (Math.abs(video.volume - expectedVolume) > 0.02) {
-    video.volume = expectedVolume;
-  }
-  if (video.muted !== lastMuted && (lastMuted || hasUserGesture || !video.muted)) {
-    video.muted = lastMuted;
-  }
-  window.setTimeout(() => {
-    enforcingVolume = false;
-  }, 0);
-
-  if (attempts > 1) {
-    window.setTimeout(() => {
-      if (!video.isConnected) return;
-      const stillWrong = Math.abs(video.volume - expectedVolume) > 0.02 || video.muted !== lastMuted;
-      if (stillWrong) reinforceVideoVolume(video, attempts - 1);
-    }, 180);
-   }
-}
+// Volume management moved to volumeModule
+const setupVolumeMemory = volumeModule.setupVolumeMemory;
+const applyVolumeMemory = volumeModule.applyVolumeMemory;
+const enforceActiveVideoVolume = volumeModule.enforceActiveVideoVolume;
+const reinforceVideoVolume = volumeModule.reinforceVideoVolume;
 
 const cssStyleId = "ig-enhancer-css-styles";
 const cssFeatures: Record<string, { styleId: string; cssFile: string }> = {
@@ -1907,6 +1799,31 @@ async function bootstrap(): Promise<void> {
       if (!Number.isNaN(vol) && vol >= 0 && vol <= 1) lastVolume = vol;
       lastMuted = Boolean(runtime.igEnhancerMuted);
     }
+
+    // Initialize volume module with state and storage callback
+    const volumeState: volumeModule.VolumeState = {
+      lastVolume,
+      lastMuted,
+      volumeSaveTimer: 0,
+      enforcingVolume,
+      userVolumeIntentUntil: 0,
+      userPauseIntentUntil: 0,
+      shouldResumeVideoOnReturn,
+      resumeRetryTimer: 0,
+      wasPlayingBeforeHide,
+      hasUserGesture
+    };
+    volumeModule.initialize(
+      volumeState,
+      settings,
+      (volume: number, muted: boolean) => {
+        lastVolume = volume;
+        lastMuted = muted;
+        if (storageArea) {
+          void storageArea.set({ igEnhancerVolume: volume, igEnhancerMuted: muted });
+        }
+      }
+    );
 
        setupVolumeMemory();
        setupUserGestureTracking();
