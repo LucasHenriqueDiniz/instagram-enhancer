@@ -1,32 +1,29 @@
 import { getSettings } from "../lib/storage";
 import type { Message, Settings } from "../lib/types";
 import { instagramExporter } from "./exporter";
+import * as selectors from "./lib/selectors";
+import * as domUtils from "./lib/dom-utils";
+import * as uiUtils from "./lib/ui-utils";
+import { infoCache, mediaIdCache } from "./lib/cache-manager";
 
 const LOG = "[Instagram Enhancer]";
 
-const postIdPattern = /^\/(p|reel|tv)\/([^/]+)\/?/;
-const postUrlPattern = /instagram\.com\/(p|reel|tv)\/[\w-]+\/?/;
-
-const savePostSelector = 'article *:not(li)>*>*>*>div:not([class])>div[role="button"]:not([style]):not([tabindex="-1"])';
-const profileSelector = "header section svg circle";
-
-const playSvgPathSelector =
-  'path[d="M5.888 22.5a3.46 3.46 0 0 1-1.721-.46l-.003-.002a3.451 3.451 0 0 1-1.72-2.982V4.943a3.445 3.445 0 0 1 5.163-2.987l12.226 7.059a3.444 3.444 0 0 1-.001 5.967l-12.22 7.056a3.462 3.462 0 0 1-1.724.462Z"]';
-const pauseSvgPathSelector =
-  'path[d="M15 1c-3.3 0-6 1.3-6 3v40c0 1.7 2.7 3 6 3s6-1.3 6-3V4c0-1.7-2.7-3-6-3zm18 0c-3.3 0-6 1.3-6 3v40c0 1.7 2.7 3 6 3s6-1.3 6-3V4c0-1.7-2.7-3-6-3z"]';
-const tagsSvgPathSelector =
-  'path[d="M12 12c3.032 0 5.5-2.468 5.5-5.5S15.032 1 12 1a5.507 5.507 0 0 0-5.5 5.5C6.5 9.532 8.968 12 12 12Zm9.553 6.27C19.396 15.283 15.825 13.5 12 13.5c-3.824 0-7.396 1.782-9.552 4.768a2.317 2.317 0 0 0-.315 2.149 2.45 2.45 0 0 0 1.665 1.537C5.517 22.431 8.335 23 12 23c3.668 0 6.479-.565 8.19-1.04a2.464 2.464 0 0 0 1.678-1.544 2.312 2.312 0 0 0-.315-2.146Z"]';
-
-const controlsId = "ig-enhancer-controls";
-const controlsStyleId = "ig-enhancer-controls-style";
-const toastId = "ig-enhancer-toast";
-const toastStyleId = "ig-enhancer-toast-style";
-const noPausePatchScriptId = "ig-enhancer-no-pause-patch";
+// Alias constants for backward compatibility (reference the selector module)
+const noPausePatchScriptId = selectors.NO_PAUSE_PATCH_SCRIPT_ID;
+const controlsId = selectors.CONTROLS_ID;
+const controlsStyleId = selectors.CONTROLS_STYLE_ID;
+const toastId = selectors.TOAST_ID;
+const toastStyleId = selectors.TOAST_STYLE_ID;
+const postIdPattern = selectors.POST_ID_PATTERN;
+const postUrlPattern = selectors.POST_URL_PATTERN;
+const savePostSelector = selectors.SAVE_POST_SELECTOR;
+const profileSelector = selectors.PROFILE_SELECTOR;
+const playSvgPathSelector = selectors.PLAY_SVG_PATH_SELECTOR;
+const pauseSvgPathSelector = selectors.PAUSE_SVG_PATH_SELECTOR;
+const tagsSvgPathSelector = selectors.TAGS_SVG_PATH_SELECTOR;
 
 let settings: Settings;
 let preUrl = "";
-let infoCache: Record<string, any> = {};
-let mediaIdCache: Record<string, string> = {};
 let lastVolume = 1;
 let lastMuted = false;
 let volumeSaveTimer = 0;
@@ -902,7 +899,15 @@ function append2PostMainActions(node: HTMLElement, btn: HTMLAnchorElement): void
 }
 
 function append2Header(node: HTMLElement, btn: HTMLAnchorElement): void {
-  node.parentElement?.parentElement?.parentElement?.appendChild(btn);
+   // Find the immediate parent that contains the avatar circle
+   // The profileSelector is "header section svg circle", so node is the circle svg
+   // We want to add the button right after the avatar container
+   const svgElement = node.closest("svg");
+   if (svgElement?.parentElement) {
+     svgElement.parentElement.append(btn);
+   } else {
+     node.parentElement?.parentElement?.append(btn);
+   }
 }
 
 function append2Story(node: HTMLElement, btn: HTMLAnchorElement): void {
@@ -1178,35 +1183,35 @@ async function getUrlFromInfoApi(articleNode: HTMLElement, mediaIdx = 0): Promis
     const appId = findAppIdFromPage();
     if (!appId) return null;
 
-    let mediaId: string | null = null;
-    const postId = findPostId(articleNode);
-    if (postId) {
-      if (!mediaIdCache[postId]) {
-        const postUrl = `https://www.instagram.com/p/${postId}/`;
-        const resp = await fetch(postUrl, { credentials: "include" });
-        const text = await resp.text();
-        const idMatch = text.match(mediaIdPattern);
-        mediaIdCache[postId] = idMatch?.[1] || idMatch?.[2] || "";
-      }
-      mediaId = mediaIdCache[postId] || null;
-    }
-    if (!mediaId) return null;
+     let mediaId: string | null = null;
+     const postId = findPostId(articleNode);
+     if (postId) {
+       if (!mediaIdCache.has(postId)) {
+         const postUrl = `https://www.instagram.com/p/${postId}/`;
+         const resp = await fetch(postUrl, { credentials: "include" });
+         const text = await resp.text();
+         const idMatch = text.match(mediaIdPattern);
+         mediaIdCache.set(postId, idMatch?.[1] || idMatch?.[2] || "");
+       }
+       mediaId = mediaIdCache.get(postId) || null;
+     }
+     if (!mediaId) return null;
 
-    if (!infoCache[mediaId]) {
-      const infoUrl = `https://i.instagram.com/api/v1/media/${mediaId}/info/`;
-      const resp = await fetch(infoUrl, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          Accept: "*/*",
-          "X-IG-App-ID": appId
-        }
-      });
-      if (!resp.ok) return null;
-      infoCache[mediaId] = await resp.json();
-    }
+     if (!infoCache.has(mediaId)) {
+       const infoUrl = `https://i.instagram.com/api/v1/media/${mediaId}/info/`;
+       const resp = await fetch(infoUrl, {
+         method: "GET",
+         credentials: "include",
+         headers: {
+           Accept: "*/*",
+           "X-IG-App-ID": appId
+         }
+       });
+       if (!resp.ok) return null;
+       infoCache.set(mediaId, await resp.json());
+     }
 
-    const infoJson = infoCache[mediaId] as any;
+     const infoJson = infoCache.get(mediaId) as any;
     const item = infoJson?.items?.[0];
     if (!item) return null;
     const payload = item.carousel_media?.[mediaIdx] || item;
@@ -1447,11 +1452,10 @@ const cssFeatures: Record<string, { styleId: string; cssFile: string }> = {
   // FASE 4: Privacy & Reduction
   hideVanityMetrics: { styleId: "ig-enhancer-hide-vanity-metrics", cssFile: "hide_vanity_metrics.css" },
   hideComments: { styleId: "ig-enhancer-disable-comments", cssFile: "disable_comments.css" },
-  hideNotes: { styleId: "ig-enhancer-disable-notes", cssFile: "disable_notes.css" },
-  hideThreadsButton: { styleId: "ig-enhancer-disable-threads", cssFile: "disable_threads.css" },
-  stopAutoplayFeedVideos: { styleId: "ig-enhancer-stop-autoplay", cssFile: "stop_autoplay.css" },
-  // FASE 5: Display Customization
-  grayscaleMode: { styleId: "ig-enhancer-grayscale", cssFile: "grayscale.css" },
+   hideNotes: { styleId: "ig-enhancer-disable-notes", cssFile: "disable_notes.css" },
+   hideThreadsButton: { styleId: "ig-enhancer-disable-threads", cssFile: "disable_threads.css" },
+   // FASE 5: Display Customization
+   grayscaleMode: { styleId: "ig-enhancer-grayscale", cssFile: "grayscale.css" },
   squareShape: { styleId: "ig-enhancer-square-shaped", cssFile: "square_shaped.css" },
 };
 
@@ -1579,51 +1583,6 @@ async function setupCssFeatures(): Promise<void> {
   }
 
   console.log(`${LOG} setupCssFeatures: complete`);
-}
-
-function setupStopAutoplay(): void {
-  if (!settings.enabled || !settings.stopAutoplayFeedVideos) return;
-
-  const processedVideos = new WeakSet<HTMLVideoElement>();
-
-  // Remove autoplay attribute from feed videos
-  const stopAutplayOnVideos = () => {
-    const videos = document.querySelectorAll<HTMLVideoElement>("article video, div[role='main'] video");
-    videos.forEach((video) => {
-      // Skip if already processed
-      if (processedVideos.has(video)) return;
-      processedVideos.add(video);
-
-      // Only process if it's in feed context (not in modal/popup)
-      const isInFeed = video.closest("article") || (video.closest("div[role='main']") && !video.closest("[role='dialog']"));
-      if (!isInFeed) return;
-
-      // Remove autoplay attribute to prevent auto-play
-      if (video.autoplay) {
-        video.autoplay = false;
-        video.removeAttribute("autoplay");
-      }
-
-      // Pause if video is currently playing AND was auto-playing (check currentTime > 0 with no user interaction)
-      if (!video.paused && video.currentTime === 0) {
-        video.pause();
-      }
-    });
-  };
-
-  // Process videos immediately when they're added to DOM
-  const observer = new MutationObserver(() => {
-    stopAutplayOnVideos();
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-
-  // Initial processing
-  stopAutplayOnVideos();
-  console.log(`${LOG} Stop autoplay setup complete`);
 }
 
 const INSTAGRAM_THEME_COLORS = {
@@ -2335,12 +2294,11 @@ async function bootstrap(): Promise<void> {
       lastMuted = Boolean(runtime.igEnhancerMuted);
     }
 
-      setupVolumeMemory();
-      setupUserGestureTracking();
-      setupWindowBehavior();
-      setupHideMessagesSeen();
-      setupStopAutoplay();
-      syncInstagramTheme();
+       setupVolumeMemory();
+       setupUserGestureTracking();
+       setupWindowBehavior();
+       setupHideMessagesSeen();
+       syncInstagramTheme();
       setupControlsRefresh();
    ensureBookmarkGapStyle();
    syncNoPausePatch();
