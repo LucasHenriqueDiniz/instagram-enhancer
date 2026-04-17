@@ -1,6 +1,7 @@
 import { applyI18n, t } from "../lib/i18n";
 import { getSettings, patchSettings } from "../lib/storage";
 import type { CommentData, CommentsExportState, ExportMode, ExportStatus, Message, Settings } from "../lib/types";
+import { setupTabSystem } from "../lib/tabs";
 import {
   parseInstagramPostUrl,
   fetchInitialComments,
@@ -12,35 +13,6 @@ import {
 
 const LOG = "[Instagram Enhancer]";
 const EXPORT_PREFILL_KEY = "igEnhancerExportPrefill";
-
-function setupTabs(): (target: string) => void {
-  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab-target]"));
-  const tabPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-tab-panel]"));
-
-  const activate = (target: string) => {
-    tabButtons.forEach((button) => {
-      const active = button.dataset.tabTarget === target;
-      button.classList.toggle("active", active);
-    });
-    tabPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.tabPanel !== target;
-    });
-  };
-
-  if (tabButtons.length > 0 && tabPanels.length > 0) {
-    tabButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const target = button.dataset.tabTarget;
-        if (!target) return;
-        activate(target);
-      });
-    });
-    const first = tabButtons[0]?.dataset.tabTarget;
-    if (first) activate(first);
-  }
-
-  return activate;
-}
 
 function setStatus(text: string): void {
   const status = document.getElementById("status");
@@ -140,6 +112,7 @@ function setupExporterUi(settings: Settings, activateTab: (target: string) => vo
   const downloadBtn = document.getElementById("exportDownload") as HTMLButtonElement | null;
   const stateNode = document.getElementById("exportState") as HTMLDivElement | null;
   const progressBar = document.getElementById("exportProgressBar") as HTMLDivElement | null;
+  const tabWarning = document.getElementById("exportTabWarning") as HTMLDivElement | null;
 
   let currentLanguage = settings.language;
   const defaultDelay = Math.max(1200, settings.exportMinDelayMs || 1200);
@@ -171,9 +144,15 @@ function setupExporterUi(settings: Settings, activateTab: (target: string) => vo
     const result = await askActiveTab({ type: "EXPORT_STATUS" });
     if (result?.ok && result.state) {
       updateStatus(result.state as ExportStatus);
+      if (tabWarning) tabWarning.style.display = "none";
       return;
     }
     if (stateNode) stateNode.textContent = result?.error || t("exportNeedsInstagram", currentLanguage);
+    if (tabWarning && result?.error === "Open an Instagram tab first") {
+      tabWarning.style.display = "block";
+    } else if (tabWarning) {
+      tabWarning.style.display = "none";
+    }
   };
 
   consentToggle?.addEventListener("change", async () => {
@@ -461,36 +440,29 @@ function bindToggle(
 }
 
 async function render(): Promise<void> {
-  const activateTab = setupTabs();
+  // Setup main tab system - returns function for programmatic tab switching
+  const activateTab = setupTabSystem({
+    buttonSelector: "[data-tab-target]",
+    panelSelector: "[data-tab-panel]"
+  });
+
+  // Setup export sub-tabs using the same system
+  const activateExportSubTab = setupTabSystem({
+    buttonSelector: "[data-export-subtab]",
+    panelSelector: "[data-export-panel]"
+  });
+
+  // Manually initialize export sub-tabs to ensure proper state
+  const exportPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-export-panel]'));
+  if (exportPanels.length > 0) {
+    // Hide all except first
+    exportPanels.forEach((panel, index) => {
+      panel.hidden = index !== 0;
+    });
+  }
+
   const settings = await getSettings();
   applyI18n(document, settings.language);
-
-  // Setup export sub-tabs usando a mesma lógica das abas principais
-  const exportSubTabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-export-subtab]"));
-  const exportSubPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-export-panel]"));
-  
-  if (exportSubTabButtons.length > 0 && exportSubPanels.length > 0) {
-    const activateExportSubTab = (target: string) => {
-      exportSubTabButtons.forEach((button) => {
-        const active = button.dataset.exportSubtab === target;
-        button.classList.toggle("active", active);
-      });
-      exportSubPanels.forEach((panel) => {
-        panel.hidden = panel.dataset.exportPanel !== target;
-      });
-    };
-
-    exportSubTabButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const target = button.dataset.exportSubtab;
-        if (!target) return;
-        activateExportSubTab(target);
-      });
-    });
-
-    const first = exportSubTabButtons[0]?.dataset.exportSubtab;
-    if (first) activateExportSubTab(first);
-  }
 
   const showDownloadButton = document.getElementById("showDownloadButton") as HTMLInputElement | null;
   const showDownloadButtonForVideos = document.getElementById("showDownloadButtonForVideos") as HTMLInputElement | null;
@@ -515,10 +487,9 @@ async function render(): Promise<void> {
     const hideStoriesMainPage = document.getElementById("hideStoriesMainPage") as HTMLInputElement | null;
     const hideVanityMetrics = document.getElementById("hideVanityMetrics") as HTMLInputElement | null;
     const hideComments = document.getElementById("hideComments") as HTMLInputElement | null;
-    const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
-    const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
-    const stopAutoplayFeedVideos = document.getElementById("stopAutoplayFeedVideos") as HTMLInputElement | null;
-    const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
+     const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
+     const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
+     const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
     const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
 
    if (showDownloadButton) showDownloadButton.checked = settings.showDownloadButton;
@@ -544,10 +515,9 @@ async function render(): Promise<void> {
     if (hideStoriesMainPage) hideStoriesMainPage.checked = settings.hideStoriesMainPage;
     if (hideVanityMetrics) hideVanityMetrics.checked = settings.hideVanityMetrics;
     if (hideComments) hideComments.checked = settings.hideComments;
-    if (hideNotes) hideNotes.checked = settings.hideNotes;
-    if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
-    if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = settings.stopAutoplayFeedVideos;
-    if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
+     if (hideNotes) hideNotes.checked = settings.hideNotes;
+     if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
+     if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
     if (squareShape) squareShape.checked = settings.squareShape;
 
    bindMasterToggle(settings);
@@ -576,10 +546,9 @@ async function render(): Promise<void> {
     bindToggle("hideStoriesMainPage" as any);
     bindToggle("hideVanityMetrics" as any);
     bindToggle("hideComments" as any);
-    bindToggle("hideNotes" as any);
-    bindToggle("hideThreadsButton" as any);
-    bindToggle("stopAutoplayFeedVideos" as any);
-    bindToggle("grayscaleMode" as any);
+     bindToggle("hideNotes" as any);
+     bindToggle("hideThreadsButton" as any);
+     bindToggle("grayscaleMode" as any);
     bindToggle("squareShape" as any);
 
   setupExporterUi(settings, activateTab);
