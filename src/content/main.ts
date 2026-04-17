@@ -9,6 +9,9 @@ import * as videoControls from "./features/video-controls";
 import * as volumeModule from "./features/volume";
 import * as downloadButtons from "./features/download-buttons";
 import * as themeControl from "./features/theme-control";
+import * as contentObservers from "./features/content-observers";
+import * as downloadObserver from "./features/download-observer";
+import * as videoObserver from "./features/video-observer";
 
 const LOG = "[Instagram Enhancer]";
 
@@ -292,73 +295,6 @@ function controlsHostForVideo(video: HTMLVideoElement): HTMLElement {
   return video;
 }
 
-function isNativeVolumeSlider(node: HTMLElement): boolean {
-  const label = (node.getAttribute("aria-label") || "").toLowerCase();
-  return label.includes("volume") || label.includes("volumen") || label.includes("laut") || label.includes("audio") || label.includes("áudio");
-}
-
-function hideNativeVolumeUiForActiveVideo(): void {
-  const active = activeVideo();
-  if (!active) return;
-  const host = controlsHostForVideo(active);
-  const sliders = host.querySelectorAll<HTMLElement>('[role="slider"][aria-label]');
-  sliders.forEach((slider) => {
-    if (!isNativeVolumeSlider(slider)) return;
-    slider.dataset.igEnhancerNativeVolumeHidden = "1";
-    slider.style.display = "none";
-  });
-}
-
-function moveNativeTaggedPeopleButtonForActiveVideo(): void {
-  const active = activeVideo();
-  if (!active) return;
-  const host = controlsHostForVideo(active);
-  const iconPaths = host.querySelectorAll<SVGPathElement>(tagsSvgPathSelector);
-  iconPaths.forEach((path) => {
-    const container = path.closest("svg")?.closest("button")?.parentElement as HTMLElement | null;
-    if (!container) return;
-    if (!container.dataset.igEnhancerTagsOriginalTop) {
-      container.dataset.igEnhancerTagsOriginalTop = container.style.top || "__none__";
-    }
-    if (!container.dataset.igEnhancerTagsOriginalBottom) {
-      container.dataset.igEnhancerTagsOriginalBottom = container.style.bottom || "__none__";
-    }
-    container.dataset.igEnhancerTagsMoved = "1";
-    container.style.top = "0px";
-    container.style.bottom = "unset";
-  });
-}
-
-function restoreNativeVolumeUi(): void {
-  document.querySelectorAll<HTMLElement>('[data-ig-enhancer-native-volume-hidden="1"]').forEach((slider) => {
-    slider.style.removeProperty("display");
-    delete slider.dataset.igEnhancerNativeVolumeHidden;
-  });
-}
-
-function restoreNativeTaggedPeopleButtonPosition(): void {
-  document.querySelectorAll<HTMLElement>('[data-ig-enhancer-tags-moved="1"]').forEach((container) => {
-    const top = container.dataset.igEnhancerTagsOriginalTop || "__none__";
-    const bottom = container.dataset.igEnhancerTagsOriginalBottom || "__none__";
-
-    if (top === "__none__") {
-      container.style.removeProperty("top");
-    } else {
-      container.style.top = top;
-    }
-
-    if (bottom === "__none__") {
-      container.style.removeProperty("bottom");
-    } else {
-      container.style.bottom = bottom;
-    }
-
-    delete container.dataset.igEnhancerTagsMoved;
-    delete container.dataset.igEnhancerTagsOriginalTop;
-    delete container.dataset.igEnhancerTagsOriginalBottom;
-  });
-}
-
 function fmt(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const m = Math.floor(seconds / 60);
@@ -607,339 +543,6 @@ function setupControlsRefresh(): void {
   document.addEventListener("progress", refresh, true);
 }
 
-function hideSponsored(): void {
-   if (!settings.hideSponsored) {
-     document.querySelectorAll<HTMLElement>('[data-ig-enhancer-hidden-ad="1"]').forEach((n) => {
-       delete n.dataset.igEnhancerHiddenAd;
-     });
-     return;
-   }
-   const labels = ["sponsored", "patrocinado", "publicidad", "sponsorise", "gesponsert"];
-   document.querySelectorAll<HTMLElement>("article").forEach((article) => {
-     const nodes = article.querySelectorAll<HTMLElement>("span,a");
-     const found = Array.from(nodes).some((n) => {
-       const text = (n.textContent || "")
-         .toLowerCase()
-         .normalize("NFD")
-         .replace(/[\u0300-\u036f]/g, "")
-         .trim();
-       return labels.some((label) => text === label);
-     });
-     if (found) article.dataset.igEnhancerHiddenAd = "1";
-   });
- }
-
- // Advanced ad hiding with smooth animation
- const ADS_HIDDEN = "data-ig-enhancer-ad-hidden";
- const ADS_CHECKING = "data-ig-enhancer-ad-checking";
- const ADS_HEIGHT = "data-ig-enhancer-ad-height";
- let adsObserver: MutationObserver | null = null;
-
- function getArticles(container: ParentNode = document): HTMLElement[] {
-   const articles: HTMLElement[] = [];
-
-   if (container instanceof HTMLElement && container.matches("article")) {
-     articles.push(container);
-   }
-
-   if ("querySelectorAll" in container) {
-     articles.push(...Array.from(container.querySelectorAll<HTMLElement>("article")));
-   }
-
-   return articles;
- }
-
- function isSponsoredPost(root: HTMLElement): boolean {
-   if (!root) return false;
-
-   // Strong signal: ads redirect link
-   if (root.querySelector('a[href*="/ads/ig_redirect"], a[href*="facebook.com/ads/ig_redirect"]')) {
-     return true;
-   }
-
-   // Fallback: text-based detection
-    const nodes = root.querySelectorAll<HTMLElement>("span, a, div");
-    for (const el of Array.from(nodes)) {
-      const text = el.textContent?.trim();
-     if (text === "Patrocinado" || text === "Sponsored" || text === "Publicidad" || text === "Geponsert" || text === "Publicité") {
-       return true;
-     }
-   }
-
-   return false;
- }
-
- function softHideAd(root: HTMLElement): void {
-   if (!root || root.hasAttribute(ADS_HIDDEN)) return;
-
-   const rect = root.getBoundingClientRect();
-   const measuredHeight = Math.max(
-     rect.height,
-     root.offsetHeight,
-     root.scrollHeight,
-     120 // minimum fallback
-   );
-
-   root.setAttribute(ADS_HIDDEN, "1");
-   root.setAttribute(ADS_HEIGHT, String(measuredHeight));
-
-   // Lock height to prevent jump
-   root.style.setProperty("height", `${measuredHeight}px`, "important");
-   root.style.setProperty("min-height", `${measuredHeight}px`, "important");
-   root.style.setProperty("max-height", `${measuredHeight}px`, "important");
-   root.style.setProperty("overflow", "hidden", "important");
-   root.style.setProperty("position", "relative", "important");
-   root.style.setProperty("box-sizing", "border-box", "important");
-   root.style.setProperty("overflow-anchor", "none", "important");
-
-   // Hide children
-   for (const child of Array.from(root.children) as HTMLElement[]) {
-     child.style.setProperty("display", "none", "important");
-   }
-
-   // Add placeholder
-   const placeholder = document.createElement("div");
-   placeholder.className = "ig-enhancer-ad-placeholder";
-   placeholder.textContent = "Anúncio ocultado";
-   placeholder.style.cssText = `
-     display: flex !important;
-     align-items: center;
-     justify-content: center;
-     width: 100%;
-     height: 100%;
-     box-sizing: border-box;
-     font-size: 12px;
-     opacity: 0.65;
-     pointer-events: none;
-     overflow-anchor: none;
-   `;
-
-   root.appendChild(placeholder);
-   console.log(`${LOG} Hid ad: ${root.tagName}`);
- }
-
- function maybeHideAd(post: HTMLElement): boolean {
-   if (!post || post.hasAttribute(ADS_HIDDEN)) return false;
-
-   if (isSponsoredPost(post)) {
-     softHideAd(post);
-     return true;
-   }
-
-   return false;
- }
-
- function scanAds(container: ParentNode = document): void {
-   for (const post of getArticles(container)) {
-     maybeHideAd(post);
-   }
-  }
-
-  // Hide floating repost bubble
-  const FLOATING_REPOST_HIDDEN = "data-ig-floating-repost-hidden";
-
-  function isRepostIcon(svg: SVGElement | null): boolean {
-    if (!svg || svg.tagName !== "svg") return false;
-
-    const label =
-      svg.getAttribute("aria-label")?.trim() ||
-      svg.querySelector("title")?.textContent?.trim() ||
-      "";
-
-    return /^(Repostar|Repost)$/i.test(label);
-  }
-
-  function isReelArticle(article: HTMLElement): boolean {
-    return !!article.querySelector("video");
-  }
-
-  function findFloatingRepostContainer(article: HTMLElement): HTMLElement | null {
-    if (!article) return null;
-
-    const isReel = isReelArticle(article);
-    const allRepostSvgs = Array.from(article.querySelectorAll("svg")).filter((svg) => {
-      return isRepostIcon(svg as SVGElement);
-    });
-
-    console.log(`${LOG} [Repost] Article is reel: ${isReel}, found ${allRepostSvgs.length} repost SVGs`);
-
-    for (const svg of allRepostSvgs) {
-      // Skip if in section (posts action bar)
-      if (svg.closest("section")) {
-        console.log(`${LOG} [Repost] SVG is in section, skipping`);
-        continue;
-      }
-
-      // For reels, explicitly look for absolutely positioned elements
-      if (isReel) {
-        let element = svg.parentElement as HTMLElement | null;
-        let depth = 0;
-        while (element && element !== article && depth < 10) {
-          const computedStyle = window.getComputedStyle(element);
-          const position = computedStyle.position;
-
-          console.log(`${LOG} [Repost] Reel depth ${depth}: tag=${element.tagName}, position=${position}`);
-
-          // Check for absolute or fixed positioning (indicates floating overlay)
-          if (position === "absolute" || position === "fixed") {
-            console.log(`${LOG} [Repost] Found absolutely positioned element at depth ${depth}`);
-            return element;
-          }
-
-          element = element.parentElement as HTMLElement | null;
-          depth++;
-        }
-        // If no absolutely positioned element found, it might still be a floating button
-        // Check if it's wrapped in a button-like container
-        const wrapper = svg.closest("div[role='button'], button, [tabindex]") as HTMLElement | null;
-        if (wrapper) {
-          console.log(`${LOG} [Repost] Found wrapper (button-like) for Reel`);
-          return wrapper;
-        }
-      }
-
-      // Fallback for posts without section
-      const wrapper = svg.closest("div[role='button'], button, [tabindex]") as HTMLElement | null;
-      if (wrapper) {
-        console.log(`${LOG} [Repost] Found wrapper (fallback)`);
-        return wrapper;
-      }
-    }
-
-    console.log(`${LOG} [Repost] No floating repost container found`);
-    return null;
-  }
-
-  function hideFloatingRepost(article: HTMLElement): boolean {
-    const overlay = findFloatingRepostContainer(article);
-    if (!overlay || overlay.hasAttribute(FLOATING_REPOST_HIDDEN)) return false;
-
-    overlay.setAttribute(FLOATING_REPOST_HIDDEN, "1");
-    overlay.style.setProperty("display", "none", "important");
-    return true;
-  }
-
-  function scanFloatingReposts(root: Document | HTMLElement = document): void {
-    const articles = root instanceof HTMLElement && root.matches("article")
-      ? [root, ...Array.from(root.querySelectorAll("article"))]
-      : Array.from(root.querySelectorAll("article"));
-
-    for (const article of articles) {
-      hideFloatingRepost(article as HTMLElement);
-    }
-  }
-
-  function setupHideFloatingRepost(): void {
-    if (!settings.enabled || !settings.hideFloatingRepost) {
-      // Re-show all hidden floating reposts
-      document.querySelectorAll<HTMLElement>(`[${FLOATING_REPOST_HIDDEN}]`).forEach((el) => {
-        el.removeAttribute(FLOATING_REPOST_HIDDEN);
-        el.style.removeProperty("display");
-      });
-      return;
-    }
-
-    scanFloatingReposts();
-
-    // Observe for new posts
-    const repostObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        for (const node of Array.from(m.addedNodes)) {
-          if (!(node instanceof HTMLElement)) continue;
-
-          const article = node.closest("article");
-          if (article) {
-            hideFloatingRepost(article as HTMLElement);
-          }
-
-          scanFloatingReposts(node);
-        }
-      }
-    });
-
-    repostObserver.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
-
-    console.log(`${LOG} Floating repost observer started`);
-  }
-
-  function setupHideAds(): void {
-   if (!settings.enabled || !settings.hideAds) {
-     if (adsObserver) {
-       adsObserver.disconnect();
-       adsObserver = null;
-     }
-     document.querySelectorAll<HTMLElement>(`[${ADS_HIDDEN}]`).forEach((el) => {
-       el.removeAttribute(ADS_HIDDEN);
-       el.removeAttribute(ADS_HEIGHT);
-       el.style.removeProperty("height");
-       el.style.removeProperty("min-height");
-       el.style.removeProperty("max-height");
-       el.style.removeProperty("overflow");
-       el.style.removeProperty("position");
-       el.style.removeProperty("box-sizing");
-       el.style.removeProperty("overflow-anchor");
-       Array.from(el.children).forEach((child) => {
-         if (child instanceof HTMLElement) {
-           child.style.removeProperty("display");
-         }
-       });
-       const placeholder = el.querySelector(".ig-enhancer-ad-placeholder");
-       if (placeholder) placeholder.remove();
-     });
-     return;
-   }
-
-   scanAds(document);
-
-   if (adsObserver) adsObserver.disconnect();
-
-    adsObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        for (const node of Array.from(m.addedNodes)) {
-          if (!(node instanceof HTMLElement)) continue;
-
-         const rootArticle = node.closest("article");
-         if (rootArticle) {
-           maybeHideAd(rootArticle);
-         }
-
-         scanAds(node);
-       }
-     }
-   });
-
-   adsObserver.observe(document.body, {
-     childList: true,
-     subtree: true,
-   });
-
-   console.log(`${LOG} Ad observer started`);
- }
-
-function runDownloadButtons(): void {
-  downloadButtons.run(settings);
-}
-
-function runAll(): void {
-     runDownloadButtons();
-     runProfileExportShortcut();
-     applyVolumeMemory();
-     enforceActiveVideoVolume();
-     if (settings.enabled && settings.enableVideoControls) {
-       hideNativeVolumeUiForActiveVideo();
-       moveNativeTaggedPeopleButtonForActiveVideo();
-     } else {
-       restoreNativeVolumeUi();
-       restoreNativeTaggedPeopleButtonPosition();
-     }
-      hideSponsored();
-      setupHideAds();
-      setupHideFloatingRepost();
-      void themeControl.setupFeatures(settings);
-   }
 
 async function bootstrap(): Promise<void> {
    settings = await getSettings();
@@ -987,10 +590,12 @@ async function bootstrap(): Promise<void> {
     ensureBookmarkGapStyle();
     syncNoPausePatch();
     await themeControl.setupFeatures(settings);
-    runAll();
-    videoControls.renderControls(settings);
-
-    window.setInterval(runAll, 1500);
+    
+    // Initialize all observers for event-driven architecture (replaces polling)
+    videoObserver.initialize(settings);
+    contentObservers.initialize(settings);
+    downloadObserver.initialize(settings);
+    runProfileExportShortcut(); // Run once on bootstrap
 
     chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
        if (message.type === "SETTINGS_UPDATED") {
@@ -998,8 +603,11 @@ async function bootstrap(): Promise<void> {
          themeControl.applyTheme(settings.uiTheme);
          syncNoPausePatch();
          void themeControl.setupFeatures(settings);
-         runAll();
-         videoControls.renderControls(settings);
+         // Update all observers with new settings
+         videoObserver.updateSettings(settings);
+         contentObservers.updateSettings(settings);
+         downloadObserver.updateSettings(settings);
+         runProfileExportShortcut();
          return;
        }
 
