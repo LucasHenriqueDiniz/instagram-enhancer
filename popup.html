@@ -38,24 +38,29 @@
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
 
-      body {
-        width: 380px;
-        background: var(--bg);
-        color: var(--text);
-        font-family: 'DM Sans', sans-serif;
-        font-size: 13px;
-        line-height: 1.5;
-      }
+       body {
+         width: 380px;
+         max-height: 600px;
+         overflow: hidden;
+         display: flex;
+         flex-direction: column;
+         background: var(--bg);
+         color: var(--text);
+         font-family: 'DM Sans', sans-serif;
+         font-size: 13px;
+         line-height: 1.5;
+       }
 
-      /* ── Header ── */
-      .header {
-        padding: 14px 16px 12px;
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
+       /* ── Header ── */
+       .header {
+         padding: 14px 16px 12px;
+         background: var(--card);
+         border-bottom: 1px solid var(--border);
+         display: flex;
+         align-items: center;
+         gap: 10px;
+         flex-shrink: 0;
+       }
       .logo {
         width: 34px; height: 34px;
         background: linear-gradient(135deg, #d4521e 0%, #e8784a 50%, #f0a070 100%);
@@ -91,71 +96,51 @@
           letter-spacing: 0.06em;
         }
 
-       /* ── Tabs ── */
-        .tabs {
-          display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 0;
-          background: var(--card);
-          border-bottom: 1px solid var(--border);
-          padding: 0 12px;
-        }
-      .tab-btn {
-        border: none;
-        background: transparent;
-        color: var(--muted);
-        padding: 10px 4px 9px;
-        font-size: 11.5px;
-        font-weight: 500;
-        font-family: 'DM Sans', sans-serif;
-        cursor: pointer;
-        border-bottom: 2px solid transparent;
-        transition: color 0.15s, border-color 0.15s;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-      }
-      .tab-btn svg { width: 14px; height: 14px; opacity: 0.6; transition: opacity 0.15s; }
-      .tab-btn.active {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
-      }
-       .tab-btn.active svg { opacity: 1; }
-       .tab-btn:hover:not(.active) { color: var(--text); }
-
-       /* ── Export Sub-Tab Buttons ── */
-       .export-subtab-btn {
-         border: none;
-         background: transparent;
-         color: var(--muted);
+        /* ── Tabs ── */
+         .tabs {
+           display: grid;
+           grid-template-columns: repeat(5, 1fr);
+           gap: 0;
+           background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 12px;
+            flex-shrink: 0;
+          }
+       .tab-btn {
          padding: 10px 4px 9px;
          font-size: 11.5px;
-         font-weight: 500;
-         font-family: 'DM Sans', sans-serif;
-         cursor: pointer;
-         border-bottom: 2px solid transparent;
-         transition: color 0.15s, border-color 0.15s;
-         display: flex;
          flex-direction: column;
-         align-items: center;
          gap: 3px;
+         border-bottom: 2px solid transparent;
        }
-       .export-subtab-btn.active {
+       .tab-btn.active {
          color: var(--accent);
          border-bottom-color: var(--accent);
        }
-       .export-subtab-btn:hover:not(.active) { color: var(--text); }
 
-       /* ── Panel ── */
-       .panel { 
-         padding: 12px 14px 14px; 
-         display: none; 
-         overflow-y: auto;
-         overflow-x: hidden;
-         max-height: 420px;
-       }
-       .panel.active { display: block; }
+        /* ── Export Sub-Tab Buttons ── */
+        .export-subtab-btn {
+          padding: 10px 4px 9px;
+          font-size: 11.5px;
+          border-bottom: 2px solid transparent;
+        }
+        .export-subtab-btn.active {
+          color: var(--accent);
+          border-bottom-color: var(--accent);
+        }
+
+          /* ── Panel ── */
+          [hidden] {
+            display: none !important;
+          }
+
+           .panel { 
+             padding: 12px 14px 14px; 
+             overflow-y: auto;
+             overflow-x: hidden;
+             flex: 1;
+             min-height: 0;
+           }
        
        /* Custom scrollbar */
        .panel::-webkit-scrollbar {
@@ -409,12 +394,34 @@
         to { background-position: 100% 0; }
       }
 
-      .export-status {
-        font-size: 11.5px;
-        color: var(--muted);
-        line-height: 1.4;
-      }
-      .code-status {
+       .export-status {
+         font-size: 11.5px;
+         color: var(--muted);
+         line-height: 1.4;
+       }
+        .comments-list {
+          margin-top: 12px;
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          background: var(--surface);
+          padding: 8px 0;
+        }
+       .export-tab-warning {
+         background: #fef3c7;
+         border: 1px solid #fcd34d;
+         border-radius: 8px;
+         padding: 10px 12px;
+         margin-bottom: 12px;
+         font-size: 12px;
+         color: #92400e;
+         line-height: 1.4;
+       }
+       :root.dark-mode .export-tab-warning {
+         background: rgba(180, 83, 9, 0.15);
+         border-color: rgba(217, 119, 6, 0.5);
+         color: #fcd34d;
+       }
+       .code-status {
         margin-top: 6px;
         padding: 8px 10px;
         border-radius: 8px;
@@ -480,11 +487,7 @@
         color: var(--accent);
       }
 
-       /* ── Export Sub-tabs ── */
-       [data-export-panel] { display: none; }
-       [data-export-panel]:not([hidden]) { display: block; }
-
-       /* ── Info Icons ── */
+        /* ── Info Icons ── */
        .info-icon-wrapper {
          position: relative;
          display: inline-block;
@@ -546,8 +549,9 @@
          border: 6px solid transparent;
          border-top-color: var(--text);
        }
-    </style>
-  </head>
+     </style>
+     <link rel="stylesheet" href="../src/styles/tabs.css" />
+   </head>
   <body>
 
     <!-- Header -->
@@ -567,11 +571,7 @@
 
     <!-- Tabs -->
     <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab-target="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
-        <span data-i18n="tabHome">Home</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab-target="download">
+      <button type="button" class="tab-btn active" data-tab-target="download">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span data-i18n="tabDownload">Download</span>
       </button>
@@ -583,83 +583,18 @@
          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
          <span data-i18n="tabBemEstar">Bem-estar</span>
        </button>
-       <button type="button" class="tab-btn" data-tab-target="export">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-          <span data-i18n="tabExport">Export</span>
-        </button>
+        <button type="button" class="tab-btn" data-tab-target="export">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+           <span data-i18n="tabExport">Export</span>
+         </button>
+         <button type="button" class="tab-btn" data-tab-target="general">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+           <span data-i18n="tabGeneral">General</span>
+         </button>
      </div>
 
-     <!-- HOME -->
-     <div class="panel active" data-tab-panel="home" id="panel-home">
-       <div class="home-master">
-         <div class="home-master-info">
-           <div class="home-master-title">
-             <span class="status-dot" id="masterDot"></span>
-             Extension active
-           </div>
-           <div class="home-master-desc">Master toggle is in the header →</div>
-         </div>
-       </div>
-
-         <div class="section-title" data-i18n="generalSection">General</div>
-         <div class="rows-card">
-           <div class="row">
-             <div class="label-wrap">
-               <span class="label">
-                 <span data-i18n="uiTheme">Instagram Theme</span>
-                 <span class="info-icon-wrapper">
-                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                   <span class="info-tooltip-text" data-i18n="uiThemeDesc">Force Instagram to use light, dark, or system theme preference.</span>
-                 </span>
-               </span>
-               <div class="desc" style="margin-top: 6px;">
-                 <select id="themeSelect" class="select" style="width: 100%;">
-                   <option value="auto" data-i18n="uiThemeAuto">Auto (System)</option>
-                   <option value="light" data-i18n="uiThemeLight">Light</option>
-                   <option value="dark" data-i18n="uiThemeDark">Dark</option>
-                 </select>
-               </div>
-             </div>
-           </div>
-           <div class="row">
-             <div class="label-wrap">
-               <span class="label">
-                 <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
-                 <span class="info-icon-wrapper">
-                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                   <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
-                 </span>
-               </span>
-             </div>
-             <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
-           </div>
-           <div class="row">
-             <div class="label-wrap">
-               <span class="label">
-                 <span data-i18n="hideAds">Hide ads</span>
-                 <span class="info-icon-wrapper">
-                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                   <span class="info-tooltip-text" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</span>
-                </span>
-              </span>
-            </div>
-            <label class="switch"><input id="hideAds" type="checkbox" /><span class="slider"></span></label>
-          </div>
-        </div>
-
-       <button class="open-options-btn" id="openExportBtn" type="button" data-switch-tab="export">
-         Go to Export
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
-       </button>
-
-       <button class="open-options-btn" id="openOptionsBtn" type="button">
-         Open full settings
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9,18 15,12 9,6"/></svg>
-       </button>
-     </div>
-
-    <!-- DOWNLOAD -->
-     <div class="panel" data-tab-panel="download" id="panel-download">
+     <!-- DOWNLOAD -->
+      <div class="panel active" data-tab-panel="download" id="panel-download">
        <div class="section-title" data-i18n="tabDownload">Download options</div>
        <div class="rows-card">
          <div class="row">
@@ -929,24 +864,12 @@
                  <span class="info-tooltip-text" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</span>
                </span>
              </span>
-           </div>
-           <label class="switch"><input id="hideThreadsButton" type="checkbox" /><span class="slider"></span></label>
-          </div>
-          <div class="row">
-            <div class="label-wrap">
-              <span class="label">
-                <span data-i18n="stopAutoplayFeedVideos">Stop autoplay feed videos</span>
-                <span class="info-icon-wrapper">
-                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                  <span class="info-tooltip-text" data-i18n="stopAutoplayFeedVideosDesc">Prevent videos from auto-playing while scrolling feed.</span>
-                </span>
-              </span>
             </div>
-            <label class="switch"><input id="stopAutoplayFeedVideos" type="checkbox" /><span class="slider"></span></label>
-          </div>
-        </div>
+            <label class="switch"><input id="hideThreadsButton" type="checkbox" /><span class="slider"></span></label>
+           </div>
+         </div>
 
-        <div class="section-title" data-i18n="wellbeingDisplay">Display</div>
+         <div class="section-title" data-i18n="wellbeingDisplay">Display</div>
        <div class="rows-card">
          <div class="row">
            <div class="label-wrap">
@@ -975,27 +898,35 @@
         </div>
       </div>
 
-     <!-- EXPORT -->
-    <div class="panel" data-tab-panel="export" id="panel-export">
-      <!-- Export Sub-tabs: Followers vs Comments -->
-      <div class="tabs" style="grid-template-columns: 1fr 1fr; gap: 0; background: transparent; border-bottom: 1px solid var(--border); padding: 0; margin-bottom: 12px;">
-        <button type="button" class="export-subtab-btn active" data-export-subtab="followers">
-          <span data-i18n="exportFollowers">Followers</span>
-        </button>
-        <button type="button" class="export-subtab-btn" data-export-subtab="comments">
-          <span data-i18n="tabComments">Comments</span>
-        </button>
-      </div>
+      <!-- EXPORT -->
+     <div class="panel" data-tab-panel="export" id="panel-export">
+       
+       <!-- No Instagram tab warning -->
+       <div id="exportTabWarning" class="export-tab-warning" style="display: none;">
+         📌 Open an Instagram tab to use export features
+       </div>
 
-       <!-- FOLLOWERS SUB-TAB -->
-        <div data-export-panel="followers">
-         <div class="risk-box">
-           <div class="risk-title" data-i18n="exportRiskConsent">⚠ Risk consent</div>
-           <div class="row">
-             <div class="label-wrap"><span class="desc" data-i18n="exportRiskConsentDesc">Aggressive scraping can trigger temporary blocks.</span></div>
-             <label class="switch"><input id="exportRiskConsent" type="checkbox" /><span class="slider"></span></label>
-           </div>
+       <!-- Risk consent - TOPO, uma única vez -->
+       <div class="risk-box">
+         <div class="risk-title" data-i18n="exportRiskConsent">⚠ Risk consent</div>
+         <div class="row">
+           <div class="label-wrap"><span class="desc" data-i18n="exportRiskConsentDesc">Aggressive scraping can trigger temporary blocks.</span></div>
+           <label class="switch"><input id="exportRiskConsent" type="checkbox" /><span class="slider"></span></label>
          </div>
+       </div>
+
+       <!-- Export Sub-tabs: Followers vs Comments -->
+       <div class="tabs" style="grid-template-columns: 1fr 1fr; gap: 0; background: transparent; border-bottom: 1px solid var(--border); padding: 0; margin: 12px 0;">
+         <button type="button" class="export-subtab-btn active" data-export-subtab="followers">
+           <span data-i18n="exportFollowers">Followers</span>
+         </button>
+         <button type="button" class="export-subtab-btn" data-export-subtab="comments">
+           <span data-i18n="tabComments">Comments</span>
+         </button>
+       </div>
+
+        <!-- FOLLOWERS SUB-TAB -->
+         <div data-export-panel="followers">
 
          <div class="export-fields">
            <div>
@@ -1023,17 +954,9 @@
         <div id="exportState" class="export-status"></div>
       </div>
 
-        <!-- COMMENTS SUB-TAB -->
-        <div data-export-panel="comments" hidden>
-         <div class="risk-box">
-           <div class="risk-title" data-i18n="exportRiskConsent">⚠ Risk consent</div>
-           <div class="row">
-             <div class="label-wrap"><span class="desc" data-i18n="exportRiskConsentDesc">Aggressive scraping can trigger temporary blocks.</span></div>
-             <label class="switch"><input id="commentRiskConsent" type="checkbox" /><span class="slider"></span></label>
-           </div>
-         </div>
-
-         <div class="export-fields">
+          <!-- COMMENTS SUB-TAB -->
+          <div data-export-panel="comments">
+          <div class="export-fields">
            <div>
              <div class="field-label" data-i18n="commentExportPostUrl">Instagram post URL</div>
              <input id="commentPostUrl" class="input" type="text" placeholder="https://instagram.com/p/POST_ID/" />
@@ -1046,21 +969,104 @@
           <button id="commentReset" class="btn" type="button" data-i18n="exportReset">Reset</button>
         </div>
 
-        <div class="progress"><div id="commentProgressBar" class="progress-bar"></div></div>
-        <div id="commentStatus" class="export-status"></div>
+         <div class="progress"><div id="commentProgressBar" class="progress-bar"></div></div>
+         <div id="commentStatus" class="export-status"></div>
 
-        <div style="margin-top: 12px; max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);">
-          <div id="commentsList" style="padding: 8px 0;"></div>
-        </div>
+         <div id="commentsList" class="comments-list"></div>
 
-        <div class="btn-row" style="margin-top: 10px;">
+         <div class="btn-row" style="margin-top: 10px;">
           <button id="commentDownloadJson" class="btn" type="button" data-i18n="commentExportDownloadJson" style="display: none;">Download JSON</button>
           <button id="commentDownloadCsv" class="btn" type="button" data-i18n="commentExportDownloadCsv" style="display: none;">Download CSV</button>
         </div>
-      </div>
-    </div>
+       </div>
+     </div>
 
-    <!-- Footer -->
+     <!-- GENERAL -->
+     <div class="panel" data-tab-panel="general" id="panel-general">
+       <div class="section-title" data-i18n="generalSection">General</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="uiTheme">Instagram Theme</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="uiThemeDesc">Force Instagram to use light, dark, or system theme preference.</span>
+               </span>
+             </span>
+             <div class="desc" style="margin-top: 6px;">
+               <select id="themeSelect" class="select" style="width: 100%;">
+                 <option value="auto" data-i18n="uiThemeAuto">Auto (System)</option>
+                 <option value="light" data-i18n="uiThemeLight">Light</option>
+                 <option value="dark" data-i18n="uiThemeDark">Dark</option>
+               </select>
+             </div>
+           </div>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
+               </span>
+             </span>
+           </div>
+           <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="font">Font</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="fontDesc">Choose display font style.</span>
+               </span>
+             </span>
+             <div class="desc" style="margin-top: 6px;">
+               <select id="font" class="select" style="width: 100%;">
+                 <option value="default" data-i18n="fontDefault">Default</option>
+                 <option value="roboto" data-i18n="fontRoboto">Roboto</option>
+                 <option value="poppins" data-i18n="fontPoppins">Poppins</option>
+                 <option value="merriweather" data-i18n="fontMerriweather">Merriweather</option>
+                 <option value="nunito" data-i18n="fontNunito">Nunito</option>
+                 <option value="gabarito" data-i18n="fontGabarito">Gabarito</option>
+                 <option value="playfair" data-i18n="fontPlayfair">Playfair</option>
+                 <option value="inter" data-i18n="fontInter">Inter</option>
+                 <option value="montserrat" data-i18n="fontMontserrat">Montserrat</option>
+                 <option value="noto-sans" data-i18n="fontNotoSans">Noto Sans</option>
+                 <option value="pixelify" data-i18n="fontPixelify">Pixelify</option>
+                 <option value="roboto-condensed" data-i18n="fontRobotoCondensed">Roboto Condensed</option>
+               </select>
+             </div>
+           </div>
+         </div>
+         <div class="row">
+           <div class="label-wrap">
+             <span class="label">
+               <span data-i18n="language">Language</span>
+               <span class="info-icon-wrapper">
+                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                 <span class="info-tooltip-text" data-i18n="languageDesc">Popup/options display language.</span>
+               </span>
+             </span>
+             <div class="desc" style="margin-top: 6px;">
+               <select id="popupLanguage" class="select" style="width: 100%;">
+                 <option value="auto" data-i18n="languageAuto">Auto</option>
+                 <option value="en" data-i18n="languageEn">EN</option>
+                 <option value="pt_BR" data-i18n="languagePtBr">PT-BR</option>
+                 <option value="es" data-i18n="languageEs">ES</option>
+                 <option value="fr" data-i18n="languageFr">FR</option>
+                 <option value="de" data-i18n="languageDe">DE</option>
+               </select>
+             </div>
+           </div>
+         </div>
+       </div>
+     </div>
+
+     <!-- Footer -->
     <div class="footer">
       <div class="footer-lang">
         <select id="language">
