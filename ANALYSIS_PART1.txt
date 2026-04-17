@@ -1,0 +1,27 @@
+﻿MAIN.TS MONOLITHIC ANALYSIS - Part 1: Features
+==============================================================
+
+14 MAJOR FEATURES:
+1. Media Controls (775-870): Custom video UI with play/pause, volume, fullscreen, seek preview
+2. Download/Export (880-1368): Extract media URLs via DOM, API, regex; trigger downloads
+3. Volume Memory (1370-1446): Save volume preference, prevent auto-mute, enforce volume
+4. Ad Hiding (1911-2221): Detect ads via links or text, hide with height lock + placeholder
+5. Repost Button Hiding (2039-2167): Hide Repost overlay on Reels via DOM traversal
+6. Download Buttons (920-1005, 2223-2267): Inject custom buttons on posts/stories/profiles
+7. Theme & CSS (1447-1756): Load CSS files, inject styles, force light/dark mode
+8. Profile Export (937-976): Add Export button on profile pages
+9. Hide Messages Seen (1758-1810): Block Seen status by intercepting XHR
+10. No-Pause-On-Blur (46-64): Keep videos playing when tab loses focus
+11. Profile Pic Download (1036-1055): Download profile picture
+12. Toast Notifications (71-145): Show user feedback in bottom-right
+13. Icon Generation (266-304): Generate SVG icons dynamically with color scheme
+14. URL Extraction (226-264, 1145-1225): Extract video/image URLs from media elements
+
+50+ GLOBAL STATE VARIABLES:
+- settings, preUrl, infoCache, mediaIdCache, cssCache
+- lastVolume, lastMuted, volumeSaveTimer
+- controlsHideTimer, controlsHostBound, userVolumeIntentUntil, userPauseIntentUntil
+- enforcingVolume, shouldResumeVideoOnReturn, controlsRefreshBound
+- resumeRetryTimer, wasPlayingBeforeHide, lastPlaybackActivityAt
+- volumePopoverCloseTimer, hasUserGesture
+- adsObserver (MutationObserver)

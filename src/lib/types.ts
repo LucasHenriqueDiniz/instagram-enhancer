@@ -24,13 +24,12 @@ export type Settings = {
    hideStories: boolean;
    hideStoriesMainPage: boolean;
    // Bem-estar - Privacy & Reduction
-   hideVanityMetrics: boolean;
-   hideComments: boolean;
-   hideNotes: boolean;
-   hideThreadsButton: boolean;
-    stopAutoplayFeedVideos: boolean;
-    // Bem-estar - Display
-    grayscaleMode: boolean;
+    hideVanityMetrics: boolean;
+    hideComments: boolean;
+    hideNotes: boolean;
+    hideThreadsButton: boolean;
+     // Bem-estar - Display
+     grayscaleMode: boolean;
     squareShape: boolean;
     hideFloatingRepost: boolean;
      font: string;

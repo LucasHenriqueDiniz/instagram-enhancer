@@ -1,41 +1,20 @@
 import { applyI18n, t } from "../lib/i18n";
 import { getSettings, resetSettings, saveSettings } from "../lib/storage";
 import type { Settings } from "../lib/types";
+import { setupTabSystem } from "../lib/tabs";
 
 function setStatus(message: string): void {
   const status = document.getElementById("status");
   if (status) status.textContent = message;
 }
 
-function setupTabs(): void {
-  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab-target]"));
-  const tabPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-tab-panel]"));
-  if (tabButtons.length === 0 || tabPanels.length === 0) return;
-
-  const activate = (target: string) => {
-    tabButtons.forEach((button) => {
-      const active = button.dataset.tabTarget === target;
-      button.classList.toggle("active", active);
-    });
-    tabPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.tabPanel !== target;
-    });
-  };
-
-  tabButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const target = button.dataset.tabTarget;
-      if (!target) return;
-      activate(target);
-    });
+async function render(): Promise<void> {
+  // Setup tab system
+  setupTabSystem({
+    buttonSelector: "[data-tab-target]",
+    panelSelector: "[data-tab-panel]"
   });
 
-  const first = tabButtons[0]?.dataset.tabTarget;
-  if (first) activate(first);
-}
-
-async function render(): Promise<void> {
-  setupTabs();
   const settings = await getSettings();
   applyI18n(document, settings.language);
 
@@ -67,10 +46,9 @@ async function render(): Promise<void> {
    const hideStoriesMainPage = document.getElementById("hideStoriesMainPage") as HTMLInputElement | null;
    const hideVanityMetrics = document.getElementById("hideVanityMetrics") as HTMLInputElement | null;
    const hideComments = document.getElementById("hideComments") as HTMLInputElement | null;
-    const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
-    const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
-    const stopAutoplayFeedVideos = document.getElementById("stopAutoplayFeedVideos") as HTMLInputElement | null;
-     const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
+     const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
+     const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
+      const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
      const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
      const hideFloatingRepost = document.getElementById("hideFloatingRepost") as HTMLInputElement | null;
      const hideMessagesSeenStatus = document.getElementById("hideMessagesSeenStatus") as HTMLInputElement | null;
@@ -124,10 +102,9 @@ async function render(): Promise<void> {
     if (hideStoriesMainPage) hideStoriesMainPage.checked = settings.hideStoriesMainPage;
     if (hideVanityMetrics) hideVanityMetrics.checked = settings.hideVanityMetrics;
     if (hideComments) hideComments.checked = settings.hideComments;
-    if (hideNotes) hideNotes.checked = settings.hideNotes;
-     if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
-     if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = settings.stopAutoplayFeedVideos;
-     if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
+       if (hideNotes) hideNotes.checked = settings.hideNotes;
+       if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
+       if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
      if (squareShape) squareShape.checked = settings.squareShape;
      if (hideFloatingRepost) hideFloatingRepost.checked = settings.hideFloatingRepost;
      if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = settings.hideMessagesSeenStatus;
@@ -161,9 +138,8 @@ async function render(): Promise<void> {
         hideStoriesMainPage: Boolean(hideStoriesMainPage?.checked),
         hideVanityMetrics: Boolean(hideVanityMetrics?.checked),
         hideComments: Boolean(hideComments?.checked),
-        hideNotes: Boolean(hideNotes?.checked),
-        hideThreadsButton: Boolean(hideThreadsButton?.checked),
-         stopAutoplayFeedVideos: Boolean(stopAutoplayFeedVideos?.checked),
+         hideNotes: Boolean(hideNotes?.checked),
+         hideThreadsButton: Boolean(hideThreadsButton?.checked),
           grayscaleMode: Boolean(grayscaleMode?.checked),
           squareShape: Boolean(squareShape?.checked),
           hideFloatingRepost: Boolean(hideFloatingRepost?.checked),
@@ -207,10 +183,9 @@ async function render(): Promise<void> {
       if (hideStoriesMainPage) hideStoriesMainPage.checked = defaults.hideStoriesMainPage;
       if (hideVanityMetrics) hideVanityMetrics.checked = defaults.hideVanityMetrics;
       if (hideComments) hideComments.checked = defaults.hideComments;
-      if (hideNotes) hideNotes.checked = defaults.hideNotes;
-      if (hideThreadsButton) hideThreadsButton.checked = defaults.hideThreadsButton;
-      if (stopAutoplayFeedVideos) stopAutoplayFeedVideos.checked = defaults.stopAutoplayFeedVideos;
-      if (grayscaleMode) grayscaleMode.checked = defaults.grayscaleMode;
+       if (hideNotes) hideNotes.checked = defaults.hideNotes;
+       if (hideThreadsButton) hideThreadsButton.checked = defaults.hideThreadsButton;
+       if (grayscaleMode) grayscaleMode.checked = defaults.grayscaleMode;
        if (squareShape) squareShape.checked = defaults.squareShape;
        if (hideFloatingRepost) hideFloatingRepost.checked = defaults.hideFloatingRepost;
        if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = defaults.hideMessagesSeenStatus;

@@ -26,13 +26,12 @@ export const DEFAULT_SETTINGS: Settings = {
    hideStories: false,
    hideStoriesMainPage: false,
    // Bem-estar - Privacy & Reduction
-   hideVanityMetrics: false,
-   hideComments: false,
-   hideNotes: false,
-   hideThreadsButton: false,
-    stopAutoplayFeedVideos: false,
-    // Bem-estar - Display
-    grayscaleMode: false,
+    hideVanityMetrics: false,
+    hideComments: false,
+    hideNotes: false,
+    hideThreadsButton: false,
+     // Bem-estar - Display
+     grayscaleMode: false,
     squareShape: false,
     hideFloatingRepost: false,
      font: "default",
@@ -81,13 +80,12 @@ export async function getSettings(): Promise<Settings> {
      hideStories: Boolean(data.hideStories),
      hideStoriesMainPage: Boolean(data.hideStoriesMainPage),
       // Bem-estar - Privacy & Reduction
-      hideVanityMetrics: Boolean(data.hideVanityMetrics),
-      hideComments: Boolean(data.hideComments),
-      hideNotes: Boolean(data.hideNotes),
-      hideThreadsButton: Boolean(data.hideThreadsButton),
-       stopAutoplayFeedVideos: Boolean(data.stopAutoplayFeedVideos),
-       // Bem-estar - Display
-       grayscaleMode: Boolean(data.grayscaleMode),
+       hideVanityMetrics: Boolean(data.hideVanityMetrics),
+       hideComments: Boolean(data.hideComments),
+       hideNotes: Boolean(data.hideNotes),
+       hideThreadsButton: Boolean(data.hideThreadsButton),
+        // Bem-estar - Display
+        grayscaleMode: Boolean(data.grayscaleMode),
        squareShape: Boolean(data.squareShape),
        hideFloatingRepost: Boolean(data.hideFloatingRepost),
        font: typeof data.font === "string" ? data.font : "default",

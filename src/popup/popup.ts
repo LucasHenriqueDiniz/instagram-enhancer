@@ -449,17 +449,10 @@ async function render(): Promise<void> {
   // Setup export sub-tabs using the same system
   const activateExportSubTab = setupTabSystem({
     buttonSelector: "[data-export-subtab]",
-    panelSelector: "[data-export-panel]"
+    panelSelector: "[data-export-panel]",
+    buttonDataAttr: "exportSubtab",
+    panelDataAttr: "exportPanel"
   });
-
-  // Manually initialize export sub-tabs to ensure proper state
-  const exportPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-export-panel]'));
-  if (exportPanels.length > 0) {
-    // Hide all except first
-    exportPanels.forEach((panel, index) => {
-      panel.hidden = index !== 0;
-    });
-  }
 
   const settings = await getSettings();
   applyI18n(document, settings.language);

@@ -98,55 +98,42 @@
         padding: 10px 12px 5px;
       }
 
-      .tab-btn {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        border: none;
-        border-radius: 10px;
-        background: transparent;
-        color: var(--muted);
-        padding: 9px 12px;
-        font-size: 13px;
-        font-weight: 500;
-        font-family: 'DM Sans', sans-serif;
-        cursor: pointer;
-        text-align: left;
-        transition: background 0.15s, color 0.15s;
-        width: 100%;
-      }
-      .tab-btn svg {
-        width: 15px; height: 15px;
-        flex-shrink: 0;
-        opacity: 0.6;
-        transition: opacity 0.15s;
-      }
-      .tab-btn:hover:not(.active) { background: rgba(0,0,0,0.04); color: var(--text); }
-      .tab-btn.active {
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 600;
-      }
-      .tab-btn.active svg { opacity: 1; }
+       .tab-btn {
+         display: flex;
+         align-items: center;
+         gap: 9px;
+         border-radius: 10px;
+         padding: 9px 12px;
+         font-size: 13px;
+         text-align: left;
+         width: 100%;
+       }
+       .tab-btn svg {
+         width: 15px; height: 15px;
+         flex-shrink: 0;
+       }
+       .tab-btn:hover:not(.active) { background: rgba(0,0,0,0.04); color: var(--text); }
+       .tab-btn.active {
+         background: var(--accent-soft);
+         color: var(--accent);
+         font-weight: 600;
+       }
 
-      .sidebar-footer {
-        margin-top: auto;
-        padding-top: 20px;
-        font-size: 11px;
-        color: var(--muted);
-        font-family: 'DM Mono', monospace;
-      }
+       .sidebar-footer {
+         margin-top: auto;
+         padding-top: 20px;
+         font-size: 11px;
+         color: var(--muted);
+         font-family: 'DM Mono', monospace;
+       }
 
-      /* ── Main content ── */
-      .main {
-        padding: 28px 28px 28px 20px;
-      }
+       /* ── Main content ── */
+       .main {
+         padding: 28px 28px 28px 20px;
+       }
 
-      .panel { display: none; }
-      .panel.active { display: block; }
-
-      .panel-header {
-        margin-bottom: 20px;
+       .panel-header {
+         margin-bottom: 20px;
         padding-bottom: 16px;
         border-bottom: 1px solid var(--border);
       }
@@ -384,8 +371,9 @@
         box-shadow: 0 1px 4px rgba(212,82,30,0.3);
         cursor: pointer;
       }
-    </style>
-  </head>
+     </style>
+     <link rel="stylesheet" href="../src/styles/tabs.css" />
+   </head>
   <body>
 
     <div class="layout">
@@ -410,6 +398,10 @@
           <button type="button" class="tab-btn" data-tab-target="media">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
             <span data-i18n="tabMedia">Media</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab-target="wellbeing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+            <span data-i18n="tabBemEstar">Bem-estar</span>
           </button>
           <button type="button" class="tab-btn" data-tab-target="export">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -544,10 +536,164 @@
             <button id="save" data-i18n="save">Save</button>
             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
             <span id="status"></span>
-          </div>
-        </div>
+           </div>
+         </div>
 
-        <!-- GENERAL -->
+         <!-- WELLBEING -->
+         <div class="panel" data-tab-panel="wellbeing">
+           <div class="panel-header">
+             <div class="panel-title" data-i18n="tabBemEstar">Bem-estar</div>
+             <div class="panel-desc">Customize your Instagram experience for better digital wellbeing.</div>
+           </div>
+
+           <div class="settings-card">
+             <div class="card-section-title">Reels &amp; Stories</div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideReels">Hide Reels</div>
+                 <div class="desc" data-i18n="hideReelsDesc">Remove reels section and hide reels videos from feed.</div>
+               </div>
+               <input id="hideReels" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideExplore">Hide Explore</div>
+                 <div class="desc" data-i18n="hideExploreDesc">Hide explore page and redirect to home.</div>
+               </div>
+               <input id="hideExplore" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideStories">Hide Stories (everywhere)</div>
+                 <div class="desc" data-i18n="hideStoriesDesc">Remove stories from all places on Instagram.</div>
+               </div>
+               <input id="hideStories" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideStoriesMainPage">Hide Stories (main page only)</div>
+                 <div class="desc" data-i18n="hideStoriesMainPageDesc">Remove stories only from main feed.</div>
+               </div>
+               <input id="hideStoriesMainPage" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideFloatingRepost">Hide Repost bubble</div>
+                 <div class="desc" data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</div>
+               </div>
+               <input id="hideFloatingRepost" type="checkbox" />
+             </div>
+           </div>
+
+           <div class="settings-card">
+             <div class="card-section-title">Privacy &amp; Reduction</div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideVanityMetrics">Hide Vanity Metrics</div>
+                 <div class="desc" data-i18n="hideVanityMetricsDesc">Hide likes, followers count, and view counts.</div>
+               </div>
+               <input id="hideVanityMetrics" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideComments">Hide Comments</div>
+                 <div class="desc" data-i18n="hideCommentsDesc">Hide comment sections on posts.</div>
+               </div>
+               <input id="hideComments" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideNotes">Hide Notes</div>
+                 <div class="desc" data-i18n="hideNotesDesc">Hide notes feature.</div>
+               </div>
+               <input id="hideNotes" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="hideThreadsButton">Hide Threads Button</div>
+                 <div class="desc" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</div>
+               </div>
+               <input id="hideThreadsButton" type="checkbox" />
+             </div>
+           </div>
+
+           <div class="settings-card">
+             <div class="card-section-title">Display</div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="grayscaleMode">Grayscale</div>
+                 <div class="desc" data-i18n="grayscaleModeDesc">Convert Instagram to grayscale mode.</div>
+               </div>
+               <input id="grayscaleMode" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="squareShape">Square Shaped</div>
+                 <div class="desc" data-i18n="squareShapeDesc">Display all media in square format.</div>
+               </div>
+               <input id="squareShape" type="checkbox" />
+             </div>
+           </div>
+
+           <div class="actions">
+             <button id="save" data-i18n="save">Save</button>
+             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+             <span id="status"></span>
+           </div>
+         </div>
+
+         <!-- EXPORT -->
+         <div class="panel" data-tab-panel="export">
+           <div class="panel-header">
+             <div class="panel-title" data-i18n="tabExport">Export</div>
+             <div class="panel-desc">Export followers and following lists from Instagram profiles.</div>
+           </div>
+
+           <div class="settings-card">
+             <div class="card-section-title">Behaviour</div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="showProfileExportShortcut">Show profile export shortcut</div>
+                 <div class="desc" data-i18n="showProfileExportShortcutDesc">Adds an Export Info action on profile pages to prefill the exporter.</div>
+               </div>
+               <input id="showProfileExportShortcut" type="checkbox" />
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="label" data-i18n="exportMinDelay">Minimum delay (ms)</div>
+                 <div class="desc" data-i18n="exportMinDelayDesc">Lower values increase block/risk chance. Keep above 1200ms.</div>
+               </div>
+               <div class="delay-wrap">
+                 <div class="delay-row">
+                   <input type="range" id="delaySlider" min="1200" max="15000" step="100" value="1200" />
+                   <span class="delay-val" id="delayVal">1200</span>
+                 </div>
+                 <input id="exportMinDelayMs" type="number" min="1200" max="15000" step="100" value="1200" style="width:130px" />
+               </div>
+             </div>
+           </div>
+
+           <div class="risk-box">
+             <div class="risk-header">
+               <div class="risk-icon">⚠</div>
+               <div class="risk-title" data-i18n="exportRiskConsent">Export risk consent</div>
+             </div>
+             <div class="row">
+               <div class="label-wrap">
+                 <div class="desc" data-i18n="exportRiskConsentDesc">I understand aggressive scraping can trigger temporary blocks or account restrictions.</div>
+               </div>
+               <input id="exportRiskConsent" type="checkbox" />
+             </div>
+           </div>
+
+           <div class="actions">
+             <button id="save" data-i18n="save">Save</button>
+             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
+             <span id="status"></span>
+           </div>
+         </div>
+
+         <!-- GENERAL -->
         <div class="panel" data-tab-panel="general">
           <div class="panel-header">
             <div class="panel-title" data-i18n="tabGeneral">General</div>
@@ -628,61 +774,10 @@
             <button id="save" data-i18n="save">Save</button>
             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
             <span id="status"></span>
-          </div>
-        </div>
+           </div>
+         </div>
 
-        <!-- EXPORT -->
-        <div class="panel" data-tab-panel="export">
-          <div class="panel-header">
-            <div class="panel-title" data-i18n="tabExport">Export</div>
-            <div class="panel-desc">Export followers and following lists from Instagram profiles.</div>
-          </div>
-
-          <div class="settings-card">
-            <div class="card-section-title">Behaviour</div>
-            <div class="row">
-              <div class="label-wrap">
-                <div class="label" data-i18n="showProfileExportShortcut">Show profile export shortcut</div>
-                <div class="desc" data-i18n="showProfileExportShortcutDesc">Adds an Export Info action on profile pages to prefill the exporter.</div>
-              </div>
-              <input id="showProfileExportShortcut" type="checkbox" />
-            </div>
-            <div class="row">
-              <div class="label-wrap">
-                <div class="label" data-i18n="exportMinDelay">Minimum delay (ms)</div>
-                <div class="desc" data-i18n="exportMinDelayDesc">Lower values increase block/risk chance. Keep above 1200ms.</div>
-              </div>
-              <div class="delay-wrap">
-                <div class="delay-row">
-                  <input type="range" id="delaySlider" min="1200" max="15000" step="100" value="1200" />
-                  <span class="delay-val" id="delayVal">1200</span>
-                </div>
-                <input id="exportMinDelayMs" type="number" min="1200" max="15000" step="100" value="1200" style="width:130px" />
-              </div>
-            </div>
-          </div>
-
-          <div class="risk-box">
-            <div class="risk-header">
-              <div class="risk-icon">⚠</div>
-              <div class="risk-title" data-i18n="exportRiskConsent">Export risk consent</div>
-            </div>
-            <div class="row">
-              <div class="label-wrap">
-                <div class="desc" data-i18n="exportRiskConsentDesc">I understand aggressive scraping can trigger temporary blocks or account restrictions.</div>
-              </div>
-              <input id="exportRiskConsent" type="checkbox" />
-            </div>
-          </div>
-
-          <div class="actions">
-            <button id="save" data-i18n="save">Save</button>
-            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
-            <span id="status"></span>
-          </div>
-        </div>
-
-      </main>
+       </main>
     </div>
 
     <script>

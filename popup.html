@@ -438,19 +438,38 @@
           padding: 8px 0;
         }
        .export-tab-warning {
-         background: #fef3c7;
-         border: 1px solid #fcd34d;
+         background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+         border: 2px solid #f59e0b;
          border-radius: 8px;
-         padding: 10px 12px;
-         margin-bottom: 12px;
+         padding: 12px 14px;
+         margin-bottom: 14px;
          font-size: 12px;
          color: #92400e;
-         line-height: 1.4;
+         line-height: 1.5;
+         display: flex;
+         flex-direction: column;
+         gap: 4px;
+         box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
        }
+       
+       .export-tab-warning strong {
+         font-weight: 600;
+         color: #d97706;
+       }
+       
+       .export-tab-warning span {
+         font-weight: 500;
+       }
+       
        :root.dark-mode .export-tab-warning {
-         background: rgba(180, 83, 9, 0.15);
-         border-color: rgba(217, 119, 6, 0.5);
-         color: #fcd34d;
+         background: linear-gradient(135deg, rgba(180, 83, 9, 0.3) 0%, rgba(180, 83, 9, 0.2) 100%);
+         border-color: #f59e0b;
+         color: #fde68a;
+         box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+       }
+       
+       :root.dark-mode .export-tab-warning strong {
+         color: #fbbf24;
        }
        .code-status {
         margin-top: 6px;
@@ -930,12 +949,13 @@
       </div>
 
        <!-- EXPORT -->
-      <div class="panel" data-tab-panel="export" id="panel-export">
-        
-        <!-- No Instagram tab warning -->
-        <div id="exportTabWarning" class="export-tab-warning" style="display: none;">
-          📌 Open an Instagram tab to use export features
-        </div>
+       <div class="panel" data-tab-panel="export" id="panel-export">
+         
+         <!-- No Instagram tab warning -->
+         <div id="exportTabWarning" class="export-tab-warning" style="display: none;">
+           <strong data-i18n="exportWarningTitle">⚠️ Open an Instagram tab</strong>
+           <span data-i18n="exportWarningDesc">to use export features</span>
+         </div>
 
         <!-- Risk consent - TOPO -->
         <div class="risk-box">

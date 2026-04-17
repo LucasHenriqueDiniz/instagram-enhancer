@@ -1,0 +1,92 @@
+﻿COMPREHENSIVE MAIN.TS ANALYSIS SUMMARY
+================================================================================
+
+ENTRY POINTS
+================================================================================
+1. Main Entry: bootstrap() (Line 2287)
+   - Load settings from chrome.storage.sync
+   - Restore saved volume
+   - Setup all one-time listeners
+   - Inject CSS styles
+   - Call runAll()
+   - Start polling: window.setInterval(runAll, 1500)
+   - Register message listener
+
+2. Polling Loop: runAll() (Line 2269)
+   Called: Every 1.5s + on SETTINGS_UPDATED message
+   Does:
+   - runDownloadButtons() - Re-scan and inject buttons
+   - runProfileExportShortcut() - Add profile export button
+   - applyVolumeMemory() - Apply saved volume
+   - enforceActiveVideoVolume() - Prevent auto-mute
+   - hideNativeVolumeUiForActiveVideo() / moveNativeTaggedPeopleButton()
+   - hideSponsored() - Text-based ad detection
+   - setupHideAds() - Advanced ad detection
+   - setupHideFloatingRepost() - Hide repost button
+   - setupCssFeatures() - Load and inject CSS
+
+3. Refresh Loop: renderControls() (Line 775)
+   Triggered: Video playback events (play, pause, timeupdate, seeking, seeked, loadedmetadata, progress)
+   Registered: setupControlsRefresh() (Line 1897)
+
+4. Settings Update Handler (Line 2314)
+   Message: SETTINGS_UPDATED
+   Does: Reload settings, apply theme, sync no-pause patch, run setupCssFeatures, runAll, renderControls
+
+
+MESSAGE HANDLERS (8 Total)
+================================================================================
+1. SETTINGS_UPDATED
+2. EXPORT_STATUS - Query export progress
+3. EXPORT_RESET - Reset export state
+4. EXPORT_PAUSE - Pause export
+5. EXPORT_START - Start profile export (async)
+6. EXPORT_CONTINUE - Resume export (async)
+7. EXPORT_DOWNLOAD_CSV - Download CSV (async)
+8. FORCE_INSTAGRAM_THEME - Force theme immediately
+
+
+CRITICAL CODE LOCATIONS
+================================================================================
+Constants: 5-43
+State Vars: 26-45
+Toast UI: 71-145
+Icons & SVG: 266-304
+No-Pause Patch: 46-64
+Video Controls: 775-870
+Download/Export: 880-1368
+Volume Memory: 1370-1446
+CSS Features: 1447-1756
+Hide Messages Seen: 1758-1810
+Window Behavior: 1812-1895
+Ad Hiding: 1911-2221
+Repost Hiding: 2039-2167
+Download Buttons: 2223-2267
+runAll: 2269-2285
+bootstrap: 2287-2372
+
+
+KEY INSIGHTS FOR REFACTORING
+================================================================================
+1. The runAll() polling loop is the core orchestrator
+   PROBLEM: Inefficient, scans DOM repeatedly
+   SOLUTION: Replace with MutationObserver for each feature
+
+2. renderControls() is called from two places:
+   - Every video event (very high frequency)
+   - From runAll() (every 1.5s)
+   OPTIMIZATION: Debounce or throttle renderControls
+
+3. Each feature has setup() and can be toggled via settings
+   EXTRACTION: Package each as Feature class with enable/disable
+
+4. Global state has clear ownership
+   Volume state -> Volume feature
+   Controls state -> Video Controls feature
+   Settings state -> App state
+
+5. Three categories of functions:
+   - Feature setup/teardown (should be in modules)
+   - DOM utilities (should be in lib/)
+   - Event handlers (should be near their listeners)
+

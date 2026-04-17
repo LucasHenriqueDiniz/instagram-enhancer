@@ -1,0 +1,103 @@
+﻿MAIN.TS DETAILED BREAKDOWN
+================================================================================
+
+OBSERVER PATTERNS USED (7 Total)
+================================================================================
+
+1. MUTATION OBSERVER - Download Buttons
+   Trigger: runAll() every 1.5s (polling-based, not true observer!)
+   Called: Lines 2223-2267 (runDownloadButtons)
+   Purpose: Inject download buttons on new posts
+   Issue: INEFFICIENT - scans all articles every 1.5s
+
+2. MUTATION OBSERVER - Ads
+   Created: setupHideAds() Line 2200
+   Config: { childList: true, subtree: true }
+   Purpose: Detect and hide sponsored posts
+   Issue: Recreated every 1.5s from runAll()
+
+3. MUTATION OBSERVER - Floating Repost
+   Created: setupHideFloatingRepost() Line 2146
+   Config: { childList: true, subtree: true }
+   Purpose: Hide repost button overlay on Reels
+   Issue: Complex DOM traversal logic
+
+4. MUTATION OBSERVER - Theme Sync
+   Created: syncInstagramTheme() Line 1738
+   Config: { attributes: true, attributeFilter: [" class\] }
+ Purpose: Watch for Instagram theme toggle
+
+5. EVENT LISTENER - Video Control Events
+ Setup: setupControlsRefresh() Line 1897
+ Events: timeupdate, play, pause, seeking, seeked, loadedmetadata, progress
+ Purpose: Update controls UI on every playback event
+ Issue: HIGH FREQUENCY - fires multiple times per second
+
+6. EVENT LISTENER - Window Visibility & Focus
+ Setup: setupWindowBehavior() Line 1812
+ Events: visibilitychange, blur, focus, play, timeupdate, pause
+ Purpose: Track tab visibility and resume/pause videos
+ Issue: Complex state machine logic (800 lines)
+
+7. EVENT LISTENER - Volume Changes
+ Setup: setupVolumeMemory() Line 1370
+ Event: volumechange
+ Purpose: Save volume preference, detect and prevent auto-mute
+ Debounce: 250ms
+
+
+FUNCTION GROUPS BY PURPOSE
+================================================================================
+
+GROUP 1: CUSTOM VIDEO CONTROLS (20 functions, 150 lines)
+ renderControls() - Main render loop
+ ensureControls() - Create/return controls DOM element
+ startControlsAutoHide() - Hide after 1.6s inactivity
+ bindControlsHostActivity() - Attach mousemove listener
+ onControlsActivity() - Trigger auto-hide countdown
+ ensureControlsStyle() - Inject controls CSS
+ setVolumePopoverOpen() - Show/hide volume slider popover
+ scheduleVolumePopoverClose() - Schedule popover hide
+ maybeCloseVolumePopover() - Close if not hovered/focused
+ toggleActiveVideoPlayback() - Play/pause
+
+GROUP 2: DOWNLOAD & MEDIA EXTRACTION (25 functions, 500 lines)
+ postGetUrl() - Extract URL from post article
+ storyGetUrl() - Extract URL from story section
+ getUrlFromInfoApi() - Fetch via Instagram API with cache
+ getStoryUrlFromInfoApi() - Fetch story media via API
+ fetchVideoURL() - Parse video URL from poster pattern
+ downloadResource() - Trigger browser download
+ openResource() - Open in new tab
+ forceDownload() - Force download via blob
+ findBestPostImage() - Select image by size/position
+ findPostId() - Extract post ID from article
+ activeCarouselIndex() - Get current carousel position
+ firstNonBlob() - Select first non-blob URL
+ isLikelyVideoUrl() - Detect video URL by extension/pattern
+
+GROUP 3: VOLUME CONTROL & ANTI-MUTE (15 functions, 150 lines)
+ setupVolumeMemory() - Track volume changes
+ applyVolumeMemory() - Apply saved volume to new videos
+ enforceActiveVideoVolume() - Enforce on active video
+ reinforceVideoVolume() - Retry anti-mute with recursion
+ markUserVolumeIntent() - Mark user changed volume
+ isUserVolumeIntentRecent() - Check if within window
+
+GROUP 4: AD HIDING (15 functions, 300 lines)
+ setupHideAds() - Main observer setup
+ hideSponsored() - Simple text-based detection
+ isSponsoredPost() - Check for ad redirect links
+ softHideAd() - Hide with height lock + placeholder
+ maybeHideAd() - Conditional hide logic
+ scanAds() - Iterate articles and hide
+ getArticles() - Extract article list from container
+
+GROUP 5: FLOATING REPOST BUTTON (10 functions, 130 lines)
+ setupHideFloatingRepost() - Observer setup
+ hideFloatingRepost() - Apply display:none
+ findFloatingRepostContainer() - Complex DOM traversal
+ isRepostIcon() - Identify repost button
+ isReelArticle() - Detect reel vs post
+ scanFloatingReposts() - Batch process articles
+
