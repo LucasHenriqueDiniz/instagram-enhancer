@@ -5,6 +5,7 @@ import * as selectors from "./lib/selectors";
 import * as domUtils from "./lib/dom-utils";
 import * as uiUtils from "./lib/ui-utils";
 import { infoCache, mediaIdCache } from "./lib/cache-manager";
+import * as videoControls from "./features/video-controls";
 
 const LOG = "[Instagram Enhancer]";
 
@@ -27,8 +28,6 @@ let preUrl = "";
 let lastVolume = 1;
 let lastMuted = false;
 let volumeSaveTimer = 0;
-let controlsHideTimer = 0;
-let controlsHostBound: HTMLElement | null = null;
 let userVolumeIntentUntil = 0;
 let userPauseIntentUntil = 0;
 let enforcingVolume = false;
@@ -37,7 +36,6 @@ let controlsRefreshBound = false;
 let resumeRetryTimer = 0;
 let wasPlayingBeforeHide = false;
 let lastPlaybackActivityAt = 0;
-let volumePopoverCloseTimer = 0;
 let hasUserGesture = false;
 
 function injectNoPausePatchScript(): void {
@@ -315,149 +313,9 @@ function ensureBookmarkGapStyle(): void {
   document.head.appendChild(style);
 }
 
-function ensureControlsStyle(): void {
-  if (document.getElementById(controlsStyleId)) return;
-  const style = document.createElement("style");
-  style.id = controlsStyleId;
-  style.textContent = `
-    #${controlsId} {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 2147483646;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      padding: 6px 0 0;
-      border-radius: 0;
-      background: transparent;
-      backdrop-filter: none;
-      box-shadow: none;
-      color: #fff;
-      font: 12px/1 "Segoe UI", Tahoma, sans-serif;
-      pointer-events: auto;
-      transition: transform 180ms ease, opacity 180ms ease;
-    }
-    #${controlsId}.ig-minimized {
-      opacity: 0.78;
-    }
-    #${controlsId}.ig-minimized .ig-row .ig-btn {
-      display: none;
-    }
-    #${controlsId}.ig-minimized .ig-volume-wrap {
-      display: none;
-    }
-    #${controlsId}.ig-minimized .ig-time {
-      opacity: 0.8;
-    }
-    #${controlsId}.ig-minimized .ig-volume-pop {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #${controlsId} .ig-progress-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      padding: 0;
-      border-radius: 0;
-      background: rgba(8, 8, 8, 0.38);
-      backdrop-filter: blur(10px);
-    }
-    #${controlsId} .ig-seek {
-      width: 100%;
-      margin: 0;
-      accent-color: #fff;
-      height: 4px;
-    }
-    #${controlsId} .ig-preview {
-      position: absolute;
-      display: none;
-      bottom: 18px;
-      left: 0;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.86);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 10px;
-      white-space: nowrap;
-    }
-    #${controlsId} .ig-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 8px;
-    }
-    #${controlsId} .ig-left,
-    #${controlsId} .ig-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    #${controlsId} .ig-btn {
-      border: 0;
-      border-radius: 999px;
-      background: rgba(12, 12, 12, 0.62);
-      color: #fff;
-      padding: 7px;
-      min-width: 32px;
-      min-height: 32px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #${controlsId} .ig-btn:hover {
-      background: rgba(8, 8, 8, 0.8);
-    }
-    #${controlsId} .ig-left[data-ctrl="toggle-area"] {
-      cursor: pointer;
-      user-select: none;
-      border-radius: 999px;
-      padding: 2px;
-    }
-    #${controlsId} .ig-volume-wrap {
-      position: relative;
-      display: inline-flex;
-    }
-    #${controlsId} .ig-volume-pop {
-      position: absolute;
-      left: 50%;
-      right: auto;
-      bottom: calc(100% - 2px);
-      display: flex;
-      opacity: 0;
-      pointer-events: none;
-      transform: translate(-50%, 4px);
-      transition: opacity 140ms ease, transform 140ms ease;
-      padding: 8px 6px;
-      border-radius: 10px;
-      background: rgba(7, 7, 7, 0.58);
-      backdrop-filter: blur(10px);
-    }
-    #${controlsId} .ig-volume-wrap.open .ig-volume-pop,
-    #${controlsId} .ig-volume-wrap:hover .ig-volume-pop,
-    #${controlsId} .ig-volume-wrap:focus-within .ig-volume-pop {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translate(-50%, 0);
-    }
-    #${controlsId}.ig-hide-fullscreen button[data-ctrl="full"] {
-      display: none;
-    }
-    #${controlsId} .ig-volume-slider {
-      width: 24px;
-      height: 96px;
-      margin: 0;
-      accent-color: currentColor;
-      writing-mode: vertical-lr;
-      direction: rtl;
-    }
-  `;
-  document.head.appendChild(style);
-}
+
+// Video controls functions moved to src/content/features/video-controls/
+// Use videoControls.renderControls(settings) instead
 
 function isStoriesView(): boolean {
   return window.location.pathname.includes("/stories/");
@@ -621,250 +479,6 @@ function startResumeRetry(): void {
   }, 180);
 }
 
-function setVolumePopoverOpen(box: HTMLElement, open: boolean): void {
-  const volWrap = box.querySelector<HTMLElement>('[data-ctrl="vol-wrap"]');
-  if (!volWrap) return;
-  volWrap.classList.toggle("open", open);
-}
-
-function scheduleVolumePopoverClose(box: HTMLElement, delayMs = 1000): void {
-  window.clearTimeout(volumePopoverCloseTimer);
-  volumePopoverCloseTimer = window.setTimeout(() => {
-    setVolumePopoverOpen(box, false);
-    volumePopoverCloseTimer = 0;
-  }, delayMs);
-}
-
-function maybeCloseVolumePopover(box: HTMLElement, delayMs = 1000): void {
-  const volWrap = box.querySelector<HTMLElement>('[data-ctrl="vol-wrap"]');
-  if (!volWrap) return;
-  const hasFocusWithin = volWrap.contains(document.activeElement);
-  const isHovered = volWrap.matches(":hover");
-  if (hasFocusWithin || isHovered) return;
-  scheduleVolumePopoverClose(box, delayMs);
-}
-
-function ensureControls(): HTMLDivElement {
-  let box = document.getElementById(controlsId) as HTMLDivElement | null;
-  if (box) return box;
-
-  ensureControlsStyle();
-
-  box = document.createElement("div");
-  box.id = controlsId;
-  box.innerHTML = `<div class="ig-row"><div class="ig-left" data-ctrl="toggle-area"><button data-ctrl="toggle" class="ig-btn" title="Play/Pause">${iconMarkup("pause", 16)}</button></div><div class="ig-right"><div class="ig-volume-wrap" data-ctrl="vol-wrap"><button data-ctrl="sound" class="ig-btn" title="Volume">${volumeSvg("high")}</button><div class="ig-volume-pop" data-ctrl="vol-pop"><input data-ctrl="vol" class="ig-volume-slider" type="range" min="0" max="1" step="0.01" value="1"></div></div><button data-ctrl="full" class="ig-btn" title="Fullscreen">${iconMarkup("fullscreen", 16)}</button></div></div><div class="ig-progress-wrap"><input data-ctrl="seek" class="ig-seek" type="range" min="0" max="100" step="0.1" value="0"><span data-ctrl="preview" class="ig-preview">0:00 / 0:00</span></div>`;
-  document.body.appendChild(box);
-
-  const volWrap = box.querySelector<HTMLElement>('[data-ctrl="vol-wrap"]');
-  if (volWrap) {
-    volWrap.addEventListener("mouseenter", () => {
-      window.clearTimeout(volumePopoverCloseTimer);
-      setVolumePopoverOpen(box, true);
-    });
-    volWrap.addEventListener("mouseleave", () => {
-      scheduleVolumePopoverClose(box, 1000);
-    });
-    volWrap.addEventListener("focusin", () => {
-      window.clearTimeout(volumePopoverCloseTimer);
-      setVolumePopoverOpen(box, true);
-    });
-    volWrap.addEventListener("focusout", () => {
-      scheduleVolumePopoverClose(box, 1000);
-    });
-  }
-
-  const volSlider = box.querySelector<HTMLInputElement>('input[data-ctrl="vol"]');
-  if (volSlider) {
-    volSlider.addEventListener("pointerup", () => {
-      maybeCloseVolumePopover(box, 900);
-    });
-    volSlider.addEventListener("pointercancel", () => {
-      maybeCloseVolumePopover(box, 900);
-    });
-    volSlider.addEventListener("change", () => {
-      maybeCloseVolumePopover(box, 900);
-    });
-  }
-
-  box.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement;
-    const button = target.closest<HTMLButtonElement>("button[data-ctrl]");
-    if (!button) {
-      const toggleArea = target.closest<HTMLElement>('[data-ctrl="toggle-area"]');
-      if (toggleArea) {
-        toggleActiveVideoPlayback();
-      }
-      return;
-    }
-    const video = activeVideo();
-    if (!video) return;
-    if (button.dataset.ctrl === "toggle") {
-      toggleActiveVideoPlayback();
-      return;
-    }
-    if (button.dataset.ctrl === "sound") {
-      markUserVolumeIntent();
-      if (video.muted || video.volume === 0) {
-        video.muted = false;
-        if (video.volume <= 0.01) {
-          video.volume = Math.max(0.2, Math.min(1, lastVolume || 0.8));
-        }
-      } else {
-        video.muted = true;
-      }
-      return;
-    }
-    if (button.dataset.ctrl === "full") {
-      if (document.fullscreenElement) {
-        void document.exitFullscreen();
-      } else {
-        void (video.closest('div[role="dialog"]') || video).requestFullscreen();
-      }
-    }
-  });
-
-  box.addEventListener("input", (event) => {
-    const target = event.target as HTMLElement;
-    const range = target.closest<HTMLInputElement>('input[data-ctrl="seek"]');
-    const video = activeVideo();
-    if (range) {
-      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
-      const pct = Number(range.value);
-      video.currentTime = Math.max(0, Math.min(video.duration, (pct / 100) * video.duration));
-      return;
-    }
-
-    const vol = target.closest<HTMLInputElement>('input[data-ctrl="vol"]');
-    if (vol && video) {
-      markUserVolumeIntent();
-      window.clearTimeout(volumePopoverCloseTimer);
-      setVolumePopoverOpen(box, true);
-      const value = Math.max(0, Math.min(1, Number(vol.value)));
-      video.volume = value;
-      video.muted = value === 0;
-      scheduleVolumePopoverClose(box, 1000);
-      return;
-    }
-  });
-
-  box.addEventListener("mousemove", (event) => {
-    const target = event.target as HTMLElement;
-    const range = target.closest<HTMLInputElement>('input[data-ctrl="seek"]');
-    if (!range) return;
-    const preview = box.querySelector<HTMLElement>('[data-ctrl="preview"]');
-    const video = activeVideo();
-    if (!preview || !video || !Number.isFinite(video.duration) || video.duration <= 0) return;
-    const rect = range.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
-    preview.style.display = "inline-block";
-    preview.style.left = `${ratio * 100}%`;
-    preview.textContent = `${fmt(video.duration * ratio)} / ${fmt(video.duration)}`;
-  });
-
-  box.addEventListener("mouseleave", () => {
-    const preview = box.querySelector<HTMLElement>('[data-ctrl="preview"]');
-    if (preview) preview.style.display = "none";
-  });
-
-  return box;
-}
-
-function renderControls(): void {
-  const box = ensureControls();
-  const wasHidden = box.style.display === "none" || window.getComputedStyle(box).display === "none";
-  const visibleByContext =
-    (isFeedView() && settings.showMediaBarOnFeed) ||
-    (isStoriesView() && settings.showMediaBarOnStories) ||
-    (isPostView() && settings.showMediaBarOnPosts);
-
-  if (!settings.enabled || !settings.enableVideoControls || !visibleByContext) {
-    setVolumePopoverOpen(box, false);
-    box.style.display = "none";
-    return;
-  }
-
-  const video = activeVideo();
-  if (!video) {
-    setVolumePopoverOpen(box, false);
-    box.style.display = "none";
-    return;
-  }
-
-  const host = controlsHostForVideo(video);
-  if (window.getComputedStyle(host).position === "static") {
-    host.style.position = "relative";
-  }
-  if (box.parentElement !== host) {
-    host.appendChild(box);
-  }
-  bindControlsHostActivity(box, host);
-
-  box.style.display = "inline-flex";
-  box.style.color = currentIconColor();
-  box.classList.toggle("ig-hide-fullscreen", !settings.showFullscreenButton);
-
-  const wasPaused = box.dataset.wasPaused === "1";
-  box.dataset.wasPaused = video.paused ? "1" : "0";
-
-  const toggle = box.querySelector<HTMLButtonElement>('button[data-ctrl="toggle"]');
-  const sound = box.querySelector<HTMLButtonElement>('button[data-ctrl="sound"]');
-  const vol = box.querySelector<HTMLInputElement>('input[data-ctrl="vol"]');
-  const seek = box.querySelector<HTMLInputElement>('input[data-ctrl="seek"]');
-  if (toggle) toggle.innerHTML = video.paused ? iconMarkup("play", 16) : iconMarkup("pause", 16);
-  if (sound) {
-    const level = video.muted || video.volume === 0 ? "off" : video.volume < 0.34 ? "low" : video.volume < 0.67 ? "mid" : "high";
-    sound.innerHTML = volumeSvg(level);
-  }
-  if (vol) vol.value = String(video.muted ? 0 : video.volume);
-  if (seek) {
-    const duration = Number.isFinite(video.duration) ? video.duration : 0;
-    const pct = duration > 0 ? (video.currentTime / duration) * 100 : 0;
-    seek.value = String(pct);
-  }
-
-  if (!video.paused && (wasHidden || wasPaused)) {
-    startControlsAutoHide(box);
-  } else if (video.paused) {
-    window.clearTimeout(controlsHideTimer);
-    controlsHideTimer = 0;
-    box.classList.remove("ig-minimized");
-  }
-}
-
-function startControlsAutoHide(box: HTMLDivElement): void {
-  box.classList.remove("ig-minimized");
-  const active = document.activeElement as HTMLElement | null;
-  if (active && active.closest('[data-ctrl="vol-wrap"]')) {
-    active.blur();
-  }
-  setVolumePopoverOpen(box, false);
-  window.clearTimeout(controlsHideTimer);
-  controlsHideTimer = window.setTimeout(() => {
-    box.classList.add("ig-minimized");
-    setVolumePopoverOpen(box, false);
-    controlsHideTimer = 0;
-  }, 1600);
-}
-
-function bindControlsHostActivity(box: HTMLDivElement, host: HTMLElement): void {
-  if (controlsHostBound && controlsHostBound !== host) {
-    controlsHostBound.removeEventListener("mousemove", onControlsActivity);
-  }
-  if (controlsHostBound !== host) {
-    host.addEventListener("mousemove", onControlsActivity);
-    controlsHostBound = host;
-  }
-  if (box.dataset.activityBound !== "1") {
-    box.addEventListener("mousemove", onControlsActivity);
-    box.dataset.activityBound = "1";
-  }
-}
-
-function onControlsActivity(): void {
-  const box = document.getElementById(controlsId) as HTMLDivElement | null;
-  if (!box || box.style.display === "none") return;
-  startControlsAutoHide(box);
-}
 
 function queryHas(root: ParentNode, selector: string, has: string): HTMLElement | null {
   const nodes = root.querySelectorAll<HTMLElement>(selector);
@@ -1895,7 +1509,7 @@ function setupControlsRefresh(): void {
   if (controlsRefreshBound) return;
   controlsRefreshBound = true;
 
-  const refresh = () => renderControls();
+  const refresh = () => videoControls.renderControls(settings);
   document.addEventListener("timeupdate", refresh, true);
   document.addEventListener("play", refresh, true);
   document.addEventListener("pause", refresh, true);
@@ -2304,7 +1918,7 @@ async function bootstrap(): Promise<void> {
    syncNoPausePatch();
    await setupCssFeatures();
    runAll();
-   renderControls();
+   videoControls.renderControls(settings);
 
    window.setInterval(runAll, 1500);
 
@@ -2315,7 +1929,7 @@ async function bootstrap(): Promise<void> {
         syncNoPausePatch();
         void setupCssFeatures();
         runAll();
-        renderControls();
+        videoControls.renderControls(settings);
         return;
       }
 
