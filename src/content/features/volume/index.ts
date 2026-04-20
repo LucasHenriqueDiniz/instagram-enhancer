@@ -31,6 +31,19 @@ let settings: Settings | null = null;
 let saveVolumeCallback: ((volume: number, muted: boolean) => void) | null = null;
 
 /**
+ * Safely play a video (bypasses hijack restrictions for extension-initiated playback)
+ */
+export function safePlay(video: HTMLVideoElement): void {
+  const win = window as any;
+  if (win._igEnhancerAllowedPlay) {
+    win._igEnhancerAllowedPlay(video);
+  }
+  void video.play().catch(() => {
+    // ignore autoplay policy errors
+  });
+}
+
+/**
  * Find a video to resume (current active or first visible)
  */
 export function resumeTargetVideo(): HTMLVideoElement | null {
@@ -88,15 +101,39 @@ export function setupVolumeMemory(): void {
 
       if (state.enforcingVolume) return;
 
+      const active = domUtils.activeVideo();
+      const isPrimaryVideo = Boolean(active && target === active);
+      const userIntent = isUserVolumeIntentRecent();
+
+      // Ignore background/preloaded reels changing their own volume.
+      // Persist only from the currently active video (or explicit user action).
+      if (!isPrimaryVideo && !userIntent) {
+        return;
+      }
+
       // Detect suspicious auto-mute (Instagram trying to mute on unmuted video)
       const suspiciousAutoMute =
-        !isUserVolumeIntentRecent() &&
+        !userIntent &&
         target.muted &&
         target.volume === 0 &&
         state.lastVolume > 0 &&
         state.lastMuted === false;
 
       if (suspiciousAutoMute) {
+        reinforceVideoVolume(target);
+        return;
+      }
+
+      // Ignore non-user mute toggles from the active reel when volume is still > 0.
+      // Instagram sometimes toggles muted during reel switches.
+      const suspiciousMuteToggle =
+        !userIntent &&
+        isPrimaryVideo &&
+        target.muted &&
+        target.volume > 0.01 &&
+        state.lastMuted === false;
+
+      if (suspiciousMuteToggle) {
         reinforceVideoVolume(target);
         return;
       }
@@ -122,12 +159,9 @@ export function applyVolumeMemory(): void {
   if (!state || !settings?.enabled || !settings.rememberVideoVolume) return;
   const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video"));
   videos.forEach((video) => {
-    if (video.dataset.igEnhancerVolumeApplied === "1") return;
+    // Apply volume to ALL videos - this is GLOBAL volume, not per-video
     video.volume = state!.lastVolume;
-    if (state!.lastMuted || state!.hasUserGesture || !video.muted) {
-      video.muted = state!.lastMuted;
-    }
-    video.dataset.igEnhancerVolumeApplied = "1";
+    video.muted = state!.lastMuted;
   });
 }
 
@@ -151,7 +185,8 @@ export function reinforceVideoVolume(video: HTMLVideoElement, attempts = 4): voi
   if (Math.abs(video.volume - expectedVolume) > 0.02) {
     video.volume = expectedVolume;
   }
-  if (video.muted !== state.lastMuted && (state.lastMuted || state.hasUserGesture || !video.muted)) {
+  // Always enforce the muted state to match saved preference
+  if (video.muted !== state.lastMuted) {
     video.muted = state.lastMuted;
   }
   window.setTimeout(() => {
@@ -182,9 +217,7 @@ export function startResumeRetry(): void {
     attempts += 1;
     const video = resumeTargetVideo();
     if (video && video.paused) {
-      void video.play().catch(() => {
-        // keep retrying briefly
-      });
+      safePlay(video);
     }
     enforceActiveVideoVolume();
 
@@ -212,8 +245,7 @@ export function setupWindowBehavior(
     if (!state || !settings?.enabled) return;
     window.clearInterval(state.resumeRetryTimer);
     state.resumeRetryTimer = 0;
-    const playedRecently = Date.now() - getLastPlaybackActivityAt() < 1400;
-    state.wasPlayingBeforeHide = anyVideoWasPlayingFn() || playedRecently;
+    state.wasPlayingBeforeHide = anyVideoWasPlayingFn();
 
     if (settings.pauseVideoWhenLeaveWindow) {
       const video = activeVideoFn();
@@ -228,21 +260,19 @@ export function setupWindowBehavior(
     state.shouldResumeVideoOnReturn = state.wasPlayingBeforeHide;
   };
 
-  const handleReturnToWindow = () => {
-    if (!state || !settings?.enabled) return;
-    enforceActiveVideoVolume();
-    if (settings.pauseVideoWhenLeaveWindow) return;
-    if (!state.shouldResumeVideoOnReturn && !state.wasPlayingBeforeHide) return;
+   const handleReturnToWindow = () => {
+     if (!state || !settings?.enabled) return;
+     enforceActiveVideoVolume();
+     if (settings.pauseVideoWhenLeaveWindow) return;
+     if (!state.shouldResumeVideoOnReturn && !state.wasPlayingBeforeHide) return;
 
-    const video = resumeTargetVideo();
-    state.shouldResumeVideoOnReturn = false;
-    if (video && video.paused) {
-      void video.play().catch(() => {
-        // ignore autoplay denial
-      });
-    }
-    startResumeRetry();
-  };
+     const video = resumeTargetVideo();
+     state.shouldResumeVideoOnReturn = false;
+     if (video && video.paused) {
+       safePlay(video);
+     }
+     startResumeRetry();
+   };
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
@@ -279,5 +309,3 @@ export function cleanup(): void {
   state.volumeSaveTimer = 0;
   state.resumeRetryTimer = 0;
 }
-
-

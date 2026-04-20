@@ -12,6 +12,7 @@ import * as themeControl from "./features/theme-control";
 import * as contentObservers from "./features/content-observers";
 import * as downloadObserver from "./features/download-observer";
 import * as videoObserver from "./features/video-observer";
+import * as autoloopControl from "./features/autoloop-control";
 
 const LOG = "[Instagram Enhancer]";
 
@@ -43,12 +44,18 @@ let wasPlayingBeforeHide = false;
 let lastPlaybackActivityAt = 0;
 let hasUserGesture = false;
 
-function injectNoPausePatchScript(): void {
-  if (document.getElementById(noPausePatchScriptId)) return;
+function syncSettingsToWindow(nextSettings: Settings): void {
+  (window as any).__igEnhancerSettings = nextSettings;
+}
+
+
+function injectVideoHijackScript(): void {
+  // This script runs VERY early to intercept Instagram's video control handlers
+  if (document.getElementById("ig-enhancer-video-hijack")) return;
   try {
     const script = document.createElement("script");
-    script.id = noPausePatchScriptId;
-    script.src = chrome.runtime.getURL("dist/content/no-pause-page.js");
+    script.id = "ig-enhancer-video-hijack";
+    script.src = chrome.runtime.getURL("dist/content/video-hijack.js");
     script.async = false;
     (document.head || document.documentElement).appendChild(script);
     script.remove();
@@ -56,6 +63,20 @@ function injectNoPausePatchScript(): void {
     // ignore
   }
 }
+
+function injectNoPausePatchScript(): void {
+   if (document.getElementById(noPausePatchScriptId)) return;
+   try {
+     const script = document.createElement("script");
+     script.id = noPausePatchScriptId;
+     script.src = chrome.runtime.getURL("dist/content/no-pause-page.js");
+     script.async = false;
+     (document.head || document.documentElement).appendChild(script);
+     script.remove();
+   } catch {
+     // ignore
+   }
+ }
 
 function syncNoPausePatch(): void {
   injectNoPausePatchScript();
@@ -198,19 +219,19 @@ function iconMarkup(name: "download" | "open" | "play" | "pause" | "fullscreen",
   }
 
   if (name === "play") {
-    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
   }
   if (name === "pause") {
-    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
   }
   if (name === "fullscreen") {
-    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>`;
   }
   if (name === "open") {
-    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>';
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"></path><path d="m21 3-9 9"></path><path d="M15 3h6v6"></path></svg>`;
   }
   // Default is download
-  return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>';
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>`;
 }
 
 function volumeSvg(level: "off" | "low" | "mid" | "high"): string {
@@ -233,8 +254,7 @@ function ensureBookmarkGapStyle(): void {
   const style = document.createElement("style");
   style.id = bookmarkGapStyleId;
   style.textContent = `
-    svg[aria-label="Salvar"] ~ a.custom-btn,
-    svg[aria-label="Save"] ~ a.custom-btn {
+    svg:has(polygon[points="20 21 12 13.44 4 21 4 3 20 3 20 21"]) ~ a.custom-btn {
       margin-left: 12px !important;
     }
   `;
@@ -308,9 +328,14 @@ function toggleActiveVideoPlayback(): void {
   const video = activeVideo();
   if (!video) return;
   if (video.paused) {
-    void video.play().catch(() => {
-      // ignore
-    });
+    if (video.ended || (Number.isFinite(video.duration) && video.currentTime >= Math.max(0, video.duration - 0.05))) {
+      try {
+        video.currentTime = 0;
+      } catch {
+        // ignore seek errors
+      }
+    }
+    volumeModule.safePlay(video);
   } else {
     markUserPauseIntent();
     video.pause();
@@ -449,8 +474,9 @@ function setupWindowBehavior(): void {
     if (!settings.enabled) return;
     window.clearInterval(resumeRetryTimer);
     resumeRetryTimer = 0;
-    const playedRecently = Date.now() - lastPlaybackActivityAt < 1400;
-    wasPlayingBeforeHide = anyVideoWasPlaying() || playedRecently;
+    // Resume only when a video is actually playing at leave time.
+    // This avoids auto-resume when user intentionally paused before minimize.
+    wasPlayingBeforeHide = anyVideoWasPlaying();
 
     if (settings.pauseVideoWhenLeaveWindow) {
       const video = activeVideo();
@@ -465,20 +491,18 @@ function setupWindowBehavior(): void {
     shouldResumeVideoOnReturn = wasPlayingBeforeHide;
   };
 
-  const handleReturnToWindow = () => {
-    enforceActiveVideoVolume();
-    if (!settings.enabled || settings.pauseVideoWhenLeaveWindow) return;
-    if (!shouldResumeVideoOnReturn && !wasPlayingBeforeHide) return;
+   const handleReturnToWindow = () => {
+     enforceActiveVideoVolume();
+     if (!settings.enabled || settings.pauseVideoWhenLeaveWindow) return;
+     if (!shouldResumeVideoOnReturn && !wasPlayingBeforeHide) return;
 
-    const video = resumeTargetVideo();
-    shouldResumeVideoOnReturn = false;
-    if (video && video.paused) {
-      void video.play().catch(() => {
-        // ignore autoplay denial
-      });
-    }
-    startResumeRetry();
-  };
+     const video = resumeTargetVideo();
+     shouldResumeVideoOnReturn = false;
+     if (video && video.paused) {
+       volumeModule.safePlay(video);
+     }
+     startResumeRetry();
+   };
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
@@ -533,19 +557,35 @@ function setupControlsRefresh(): void {
   if (controlsRefreshBound) return;
   controlsRefreshBound = true;
 
-  const refresh = () => videoControls.renderControls(settings);
-  document.addEventListener("timeupdate", refresh, true);
-  document.addEventListener("play", refresh, true);
-  document.addEventListener("pause", refresh, true);
-  document.addEventListener("seeking", refresh, true);
-  document.addEventListener("seeked", refresh, true);
-  document.addEventListener("loadedmetadata", refresh, true);
-  document.addEventListener("progress", refresh, true);
+  let rafId = 0;
+  const scheduleRefresh = (): void => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      videoControls.renderControls(settings);
+    });
+  };
+
+  const onVideoEvent = (event: Event): void => {
+    if (!(event.target instanceof HTMLVideoElement)) return;
+    scheduleRefresh();
+  };
+
+  document.addEventListener("timeupdate", onVideoEvent, true);
+  document.addEventListener("play", onVideoEvent, true);
+  document.addEventListener("pause", onVideoEvent, true);
+  document.addEventListener("seeking", onVideoEvent, true);
+  document.addEventListener("seeked", onVideoEvent, true);
+  document.addEventListener("loadedmetadata", onVideoEvent, true);
 }
 
 
 async function bootstrap(): Promise<void> {
+   // Inject video hijack script FIRST - before Instagram's React loads
+   injectVideoHijackScript();
+   
    settings = await getSettings();
+   syncSettingsToWindow(settings);
    // Initialize theme control (apply theme and start syncing)
    themeControl.initialize(settings);
    
@@ -591,25 +631,28 @@ async function bootstrap(): Promise<void> {
     syncNoPausePatch();
     await themeControl.setupFeatures(settings);
     
-    // Initialize all observers for event-driven architecture (replaces polling)
-    videoObserver.initialize(settings);
-    contentObservers.initialize(settings);
-    downloadObserver.initialize(settings);
-    runProfileExportShortcut(); // Run once on bootstrap
+     // Initialize all observers for event-driven architecture (replaces polling)
+     videoObserver.initialize(settings);
+      contentObservers.initialize(settings);
+       downloadObserver.initialize(settings);
+       autoloopControl.initialize(settings);
+       runProfileExportShortcut(); // Run once on bootstrap
 
     chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-       if (message.type === "SETTINGS_UPDATED") {
-         settings = message.settings;
-         themeControl.applyTheme(settings.uiTheme);
-         syncNoPausePatch();
-         void themeControl.setupFeatures(settings);
-         // Update all observers with new settings
-         videoObserver.updateSettings(settings);
-         contentObservers.updateSettings(settings);
-         downloadObserver.updateSettings(settings);
-         runProfileExportShortcut();
-         return;
-       }
+        if (message.type === "SETTINGS_UPDATED") {
+          settings = message.settings;
+          syncSettingsToWindow(settings);
+          themeControl.applyTheme(settings.uiTheme);
+          syncNoPausePatch();
+          void themeControl.setupFeatures(settings);
+          // Update all observers with new settings
+          videoObserver.updateSettings(settings);
+          contentObservers.updateSettings(settings);
+          downloadObserver.updateSettings(settings);
+          autoloopControl.updateSettings(settings);
+          runProfileExportShortcut();
+          return;
+        }
 
      if (message.type === "EXPORT_STATUS") {
        sendResponse({ ok: true, state: instagramExporter.status() });

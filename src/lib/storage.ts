@@ -12,8 +12,9 @@ export const DEFAULT_SETTINGS: Settings = {
    showMediaBarOnStories: false,
    showMediaBarOnPosts: false,
    showFullscreenButton: false,
-   rememberVideoVolume: false,
-   pauseVideoWhenLeaveWindow: false,
+   rememberVideoVolume: true,
+   pauseVideoWhenLeaveWindow: true,
+   enableAutoloop: true,
    hideSponsored: false,
    hideAds: false,
    showProfileExportShortcut: false,
@@ -27,22 +28,29 @@ export const DEFAULT_SETTINGS: Settings = {
    hideStoriesMainPage: false,
    // Bem-estar - Privacy & Reduction
     hideVanityMetrics: false,
-    hideComments: false,
-    hideNotes: false,
-    hideThreadsButton: false,
-     // Bem-estar - Display
-     grayscaleMode: false,
-    squareShape: false,
-    hideFloatingRepost: false,
-     font: "default",
-    // Home - Privacy
-    hideMessagesSeenStatus: false,
-    // UI Theme
-    uiTheme: "auto",
-  };
+     hideComments: false,
+     hideNotes: false,
+     hideThreadsButton: false,
+      // Bem-estar - Display
+      grayscaleMode: false,
+      squareShape: false,
+      centerFeedLayout: false,
+      hideSidebarSuggestions: false,
+      hideMessagesOverlay: false,
+       hideMetaMenuButton: false,
+       showSidebarAvatarPreview: false,
+       hideFloatingRepost: false,
+      // Home - Privacy
+      hideMessagesSeenStatus: false,
+      // UI Theme
+      uiTheme: "auto",
+      // DEV tools
+      improvePerformance: false,
+    };
 
 export async function getSettings(): Promise<Settings> {
    const data = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+   const hideAds = Boolean(data.hideAds || data.hideSponsored);
    return {
      enabled: Boolean(data.enabled),
      showDownloadButton: Boolean(data.showDownloadButton),
@@ -55,10 +63,11 @@ export async function getSettings(): Promise<Settings> {
      showMediaBarOnStories: Boolean(data.showMediaBarOnStories),
      showMediaBarOnPosts: Boolean(data.showMediaBarOnPosts),
      showFullscreenButton: Boolean(data.showFullscreenButton),
-     rememberVideoVolume: Boolean(data.rememberVideoVolume),
-     pauseVideoWhenLeaveWindow: Boolean(data.pauseVideoWhenLeaveWindow),
-     hideSponsored: Boolean(data.hideSponsored),
-     hideAds: Boolean(data.hideAds),
+      rememberVideoVolume: Boolean(data.rememberVideoVolume),
+      pauseVideoWhenLeaveWindow: Boolean(data.pauseVideoWhenLeaveWindow),
+      enableAutoloop: Boolean(data.enableAutoloop),
+      hideSponsored: hideAds,
+      hideAds,
      showProfileExportShortcut: Boolean(data.showProfileExportShortcut),
      exportRiskConsent: Boolean(data.exportRiskConsent),
      exportMinDelayMs:
@@ -85,10 +94,14 @@ export async function getSettings(): Promise<Settings> {
        hideNotes: Boolean(data.hideNotes),
        hideThreadsButton: Boolean(data.hideThreadsButton),
         // Bem-estar - Display
-        grayscaleMode: Boolean(data.grayscaleMode),
-       squareShape: Boolean(data.squareShape),
-       hideFloatingRepost: Boolean(data.hideFloatingRepost),
-       font: typeof data.font === "string" ? data.font : "default",
+         grayscaleMode: Boolean(data.grayscaleMode),
+        squareShape: Boolean(data.squareShape),
+        centerFeedLayout: Boolean(data.centerFeedLayout),
+        hideSidebarSuggestions: Boolean(data.hideSidebarSuggestions),
+        hideMessagesOverlay: Boolean(data.hideMessagesOverlay),
+         hideMetaMenuButton: Boolean(data.hideMetaMenuButton),
+         showSidebarAvatarPreview: Boolean(data.showSidebarAvatarPreview),
+         hideFloatingRepost: Boolean(data.hideFloatingRepost),
       // Home - Privacy
       hideMessagesSeenStatus: Boolean(data.hideMessagesSeenStatus),
       // UI Theme
@@ -96,6 +109,8 @@ export async function getSettings(): Promise<Settings> {
         data.uiTheme === "light" || data.uiTheme === "dark" || data.uiTheme === "auto"
           ? data.uiTheme
           : "auto",
+      // DEV tools
+      improvePerformance: Boolean(data.improvePerformance),
     };
  }
 

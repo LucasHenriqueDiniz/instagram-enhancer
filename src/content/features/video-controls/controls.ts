@@ -6,6 +6,7 @@
 import * as selectors from "../../lib/selectors";
 import * as domUtils from "../../lib/dom-utils";
 import * as uiUtils from "../../lib/ui-utils";
+import * as volumeModule from "../volume";
 
 /**
  * Inject styles for video controls
@@ -316,9 +317,14 @@ export function toggleActiveVideoPlayback(): void {
   if (!video) return;
 
   if (video.paused) {
-    void video.play().catch(() => {
-      // ignore
-    });
+    if (video.ended || (Number.isFinite(video.duration) && video.currentTime >= Math.max(0, video.duration - 0.05))) {
+      try {
+        video.currentTime = 0;
+      } catch {
+        // ignore seek errors
+      }
+    }
+    volumeModule.safePlay(video);
   } else {
     video.pause();
   }

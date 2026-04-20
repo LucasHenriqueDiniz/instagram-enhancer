@@ -1,0 +1,25 @@
+@media only screen and (min-width: 1240px) {
+  main div:has(> div[style*="max-width:630px"][style*="width:100%"]):has(> div nav._ab8c) {
+    position: relative !important;
+    width: 100% !important;
+    display: block !important;
+    box-sizing: border-box !important;
+  }
+
+  main div:has(> div[style*="max-width:630px"][style*="width:100%"]):has(> div nav._ab8c)
+    > div[style*="max-width:630px"][style*="width:100%"] {
+    width: min(630px, 100%) !important;
+    max-width: 630px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  main div:has(> div[style*="max-width:630px"][style*="width:100%"]):has(> div nav._ab8c)
+    > div:has(nav._ab8c) {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: min(320px, calc(100vw - 24px)) !important;
+    z-index: 12 !important;
+  }
+}

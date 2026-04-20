@@ -68,6 +68,11 @@
         flex-shrink: 0;
         box-shadow: 0 2px 8px rgba(212,82,30,0.3);
       }
+      .logo img {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
       .logo svg { width: 20px; height: 20px; fill: white; }
       .brand-text {}
       .brand-name {
@@ -98,16 +103,17 @@
         padding: 10px 12px 5px;
       }
 
-       .tab-btn {
-         display: flex;
-         align-items: center;
-         gap: 9px;
-         border-radius: 10px;
-         padding: 9px 12px;
-         font-size: 13px;
-         text-align: left;
-         width: 100%;
-       }
+      .tab-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-radius: 10px;
+        padding: 9px 12px;
+        font-size: 13px;
+        text-align: left;
+        width: 100%;
+        text-decoration: none;
+      }
        .tab-btn svg {
          width: 15px; height: 15px;
          flex-shrink: 0;
@@ -192,6 +198,14 @@
         color: var(--muted);
         margin-top: 2px;
         line-height: 1.4;
+      }
+      .desc .opt-preview {
+        display: block;
+        margin-top: 8px;
+        width: 180px;
+        max-width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--border);
       }
 
       /* ── Checkbox (options page uses plain checkboxes, styled) ── */
@@ -371,7 +385,65 @@
         box-shadow: 0 1px 4px rgba(212,82,30,0.3);
         cursor: pointer;
       }
-     </style>
+
+      .changelog-box {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 0;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .changelog-frame {
+        width: 100%;
+        min-height: 520px;
+        border: 0;
+        background: #fff;
+      }
+
+      .donate-card {
+        background: radial-gradient(circle at 10% 10%, #fff8f2 0%, #ffe6d6 40%, #ffd8c0 100%);
+        border: 2px solid #f0b797;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(212, 82, 30, 0.18);
+      }
+
+      .donate-actions {
+        margin-top: 18px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .donate-btn,
+      .github-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .donate-btn {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(212, 82, 30, 0.28);
+      }
+
+      .donate-btn:hover {
+        background: #bf4618;
+      }
+
+      .github-btn {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      </style>
      <link rel="stylesheet" href="../src/styles/tabs.css" />
    </head>
   <body>
@@ -381,16 +453,16 @@
       <aside class="sidebar">
         <div class="brand">
           <div class="logo">
-            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            <img src="assets/icons/icon32.png" alt="Instagram Enhancer" />
           </div>
           <div class="brand-text">
-            <div class="brand-name">IG Enhancer</div>
-            <div class="brand-sub">settings</div>
+            <div class="brand-name" data-i18n="popupTitle">Instagram Enhancer</div>
+            <div class="brand-sub" data-i18n="optionsBrandSub">settings</div>
           </div>
         </div>
 
         <nav class="nav">
-          <div class="nav-section">Features</div>
+          <div class="nav-section" data-i18n="optionsNavFeatures">Features</div>
           <button type="button" class="tab-btn active" data-tab-target="download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span data-i18n="tabDownload">Download</span>
@@ -399,16 +471,24 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
             <span data-i18n="tabMedia">Media</span>
           </button>
-          <button type="button" class="tab-btn" data-tab-target="wellbeing">
+          <button type="button" class="tab-btn" data-tab-target="hide">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
-            <span data-i18n="tabBemEstar">Bem-estar</span>
+            <span data-i18n="tabHide">Hide</span>
           </button>
-          <button type="button" class="tab-btn" data-tab-target="export">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-            <span data-i18n="tabExport">Export</span>
+          <button type="button" class="tab-btn" data-tab-target="changelog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+            <span data-i18n="optionsTabChangelog">Changelog</span>
           </button>
+          <button type="button" class="tab-btn" data-tab-target="donate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.65-7 10-7 10z"/></svg>
+            <span data-i18n="optionsTabDonate">Donate</span>
+          </button>
+          <a class="tab-btn" href="https://github.com/LucasHenriqueDiniz/instagram-enhancer" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            <span>GitHub</span>
+          </a>
 
-          <div class="nav-section" style="margin-top:8px">General</div>
+          <div class="nav-section" style="margin-top:8px" data-i18n="tabGeneral">General</div>
           <button type="button" class="tab-btn" data-tab-target="general">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
             <span data-i18n="tabGeneral">General</span>
@@ -425,11 +505,11 @@
         <div class="panel active" data-tab-panel="download">
           <div class="panel-header">
             <div class="panel-title" data-i18n="tabDownload">Download</div>
-            <div class="panel-desc">Configure download buttons for Instagram media.</div>
+            <div class="panel-desc" data-i18n="optionsPanelDownloadDesc">Configure download buttons for Instagram media.</div>
           </div>
 
           <div class="settings-card">
-            <div class="card-section-title">Media buttons</div>
+            <div class="card-section-title" data-i18n="optionsSectionMediaButtons">Media buttons</div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="showDownloadButton">Show media buttons</div>
@@ -447,7 +527,7 @@
           </div>
 
           <div class="settings-card">
-            <div class="card-section-title">Per media type</div>
+            <div class="card-section-title" data-i18n="optionsSectionPerMediaType">Per media type</div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="showDownloadButtonForImages">Download for images</div>
@@ -471,22 +551,17 @@
             </div>
           </div>
 
-          <div class="actions">
-            <button id="save" data-i18n="save">Save</button>
-            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
-            <span id="status"></span>
-          </div>
         </div>
 
         <!-- MEDIA -->
         <div class="panel" data-tab-panel="media">
           <div class="panel-header">
             <div class="panel-title" data-i18n="tabMedia">Media controls</div>
-            <div class="panel-desc">Customize video playback behaviour and control bars.</div>
+            <div class="panel-desc" data-i18n="optionsPanelMediaDesc">Customize video playback behaviour and control bars.</div>
           </div>
 
           <div class="settings-card">
-            <div class="card-section-title">Video controls</div>
+            <div class="card-section-title" data-i18n="optionsSectionVideoControls">Video controls</div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="enableVideoControls">Enable video controls</div>
@@ -508,200 +583,204 @@
               </div>
               <input id="rememberVideoVolume" type="checkbox" />
             </div>
+            <div class="row">
+              <div class="label-wrap">
+                <div class="label" data-i18n="enableAutoloop">Enable autoloop</div>
+                <div class="desc" data-i18n="enableAutoloopDesc">Videos will automatically restart when they finish playing.</div>
+              </div>
+              <input id="enableAutoloop" type="checkbox" />
+            </div>
           </div>
 
           <div class="settings-card">
-            <div class="card-section-title">Where to show media bar</div>
+            <div class="card-section-title" data-i18n="optionsSectionMediaBarScopes">Where to show media bar</div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="showMediaBarOnFeed">Show on feed</div>
+                <div class="desc">Show media controls on feed videos.<img class="opt-preview" src="assets/images/midia-bar.png" alt="Media bar preview" /></div>
               </div>
               <input id="showMediaBarOnFeed" type="checkbox" />
             </div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="showMediaBarOnStories">Show on stories</div>
+                <div class="desc">Show media controls on stories.<img class="opt-preview" src="assets/images/midia-bar.png" alt="Media bar preview" /></div>
               </div>
               <input id="showMediaBarOnStories" type="checkbox" />
             </div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="showMediaBarOnPosts">Show on post pages</div>
+                <div class="desc">Show media controls on individual posts.</div>
               </div>
               <input id="showMediaBarOnPosts" type="checkbox" />
             </div>
           </div>
-
-          <div class="actions">
-            <button id="save" data-i18n="save">Save</button>
-            <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
-            <span id="status"></span>
-           </div>
          </div>
 
-         <!-- WELLBEING -->
-         <div class="panel" data-tab-panel="wellbeing">
+         <!-- HIDE -->
+         <div class="panel" data-tab-panel="hide">
            <div class="panel-header">
-             <div class="panel-title" data-i18n="tabBemEstar">Bem-estar</div>
-             <div class="panel-desc">Customize your Instagram experience for better digital wellbeing.</div>
+             <div class="panel-title" data-i18n="tabHide">Hide</div>
+             <div class="panel-desc" data-i18n="optionsPanelHideDesc">Hide specific Instagram sections and distractions.</div>
            </div>
 
            <div class="settings-card">
-             <div class="card-section-title">Reels &amp; Stories</div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideReels">Hide Reels</div>
-                 <div class="desc" data-i18n="hideReelsDesc">Remove reels section and hide reels videos from feed.</div>
-               </div>
-               <input id="hideReels" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideExplore">Hide Explore</div>
-                 <div class="desc" data-i18n="hideExploreDesc">Hide explore page and redirect to home.</div>
-               </div>
-               <input id="hideExplore" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideStories">Hide Stories (everywhere)</div>
-                 <div class="desc" data-i18n="hideStoriesDesc">Remove stories from all places on Instagram.</div>
-               </div>
-               <input id="hideStories" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideStoriesMainPage">Hide Stories (main page only)</div>
-                 <div class="desc" data-i18n="hideStoriesMainPageDesc">Remove stories only from main feed.</div>
-               </div>
-               <input id="hideStoriesMainPage" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideFloatingRepost">Hide Repost bubble</div>
-                 <div class="desc" data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</div>
-               </div>
-               <input id="hideFloatingRepost" type="checkbox" />
-             </div>
-           </div>
+             <div class="card-section-title" data-i18n="hideFeedNavSection">Feed &amp; Navigation</div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideReels">Hide Reels</div>
+                  <div class="desc"><span data-i18n="hideReelsDesc">Hides the Reels tab and feed reels.</span><img class="opt-preview" src="assets/images/reels-btn.png" alt="Reels button preview" /></div>
+                </div>
+                <input id="hideReels" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideExplore">Hide Explore</div>
+                  <div class="desc"><span data-i18n="hideExploreDesc">Hides the Explore tab.</span><img class="opt-preview" src="assets/images/explore-btn.png" alt="Explore button preview" /></div>
+                </div>
+                <input id="hideExplore" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideStories">Hide Stories</div>
+                  <div class="desc"><span data-i18n="hideStoriesDesc">Hides stories on the main feed.</span><img class="opt-preview" src="assets/images/stories.png" alt="Stories preview" /></div>
+                </div>
+                <input id="hideStories" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideStoriesMainPage">Hide Stories sidebar</div>
+                  <div class="desc"><span data-i18n="hideStoriesMainPageDesc">Hides the stories section on the main page.</span><img class="opt-preview" src="assets/images/stories-sidebar.png" alt="Stories sidebar preview" /></div>
+                </div>
+                <input id="hideStoriesMainPage" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideSidebarSuggestions">Hide sidebar suggestions</div>
+                  <div class="desc"><span data-i18n="hideSidebarSuggestionsDesc">Removes the suggestions block on the right sidebar.</span><img class="opt-preview" src="assets/images/suggestions-bar.png" alt="Suggestions sidebar preview" /></div>
+                </div>
+                <input id="hideSidebarSuggestions" type="checkbox" />
+              </div>
+            </div>
 
-           <div class="settings-card">
-             <div class="card-section-title">Privacy &amp; Reduction</div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideVanityMetrics">Hide Vanity Metrics</div>
-                 <div class="desc" data-i18n="hideVanityMetricsDesc">Hide likes, followers count, and view counts.</div>
-               </div>
-               <input id="hideVanityMetrics" type="checkbox" />
-             </div>
+            <div class="settings-card">
+              <div class="card-section-title" data-i18n="hideUiSection">Interface &amp; Distractions</div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideFloatingRepost">Hide Repost bubble</div>
+                  <div class="desc"><span data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</span><img class="opt-preview" src="assets/images/repost-bubble.png" alt="Repost bubble preview" /></div>
+                </div>
+                <input id="hideFloatingRepost" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideMessagesOverlay">Hide messages overlay</div>
+                  <div class="desc"><span data-i18n="hideMessagesOverlayDesc">Hides the floating messages panel overlay.</span><img class="opt-preview" src="assets/images/messages-overlay.png" alt="Messages overlay preview" /></div>
+                </div>
+                <input id="hideMessagesOverlay" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideMetaMenuButton">Hide Meta menu button</div>
+                  <div class="desc"><span data-i18n="hideMetaMenuButtonDesc">Hides the 'Also from Meta' menu entry in the sidebar.</span><img class="opt-preview" src="assets/images/tambme-no-meta-button.png" alt="Meta menu button preview" /></div>
+                </div>
+                <input id="hideMetaMenuButton" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideThreadsButton">Hide Threads Button</div>
+                  <div class="desc" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</div>
+                </div>
+                <input id="hideThreadsButton" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="hideNotes">Hide Notes</div>
+                  <div class="desc"><span data-i18n="hideNotesDesc">Hide notes feature.</span><img class="opt-preview" src="assets/images/notes.png" alt="Notes preview" /></div>
+                </div>
+                <input id="hideNotes" type="checkbox" />
+              </div>
+            </div>
+
+            <div class="settings-card">
+             <div class="card-section-title" data-i18n="hideSocialSection">Social</div>
              <div class="row">
                <div class="label-wrap">
                  <div class="label" data-i18n="hideComments">Hide Comments</div>
-                 <div class="desc" data-i18n="hideCommentsDesc">Hide comment sections on posts.</div>
+                 <div class="desc"><span data-i18n="hideCommentsDesc">Hide comment sections on posts.</span><img class="opt-preview" src="assets/images/esconder-coemntarios.png" alt="Hide comments preview" /></div>
                </div>
                <input id="hideComments" type="checkbox" />
              </div>
              <div class="row">
                <div class="label-wrap">
-                 <div class="label" data-i18n="hideNotes">Hide Notes</div>
-                 <div class="desc" data-i18n="hideNotesDesc">Hide notes feature.</div>
+                 <div class="label" data-i18n="hideVanityMetrics">Hide Vanity Metrics</div>
+                 <div class="desc"><span data-i18n="hideVanityMetricsDesc">Hide likes, followers count, and view counts.</span><img class="opt-preview" src="assets/images/metricas-vaidade.png" alt="Vanity metrics preview" /></div>
                </div>
-               <input id="hideNotes" type="checkbox" />
+               <input id="hideVanityMetrics" type="checkbox" />
              </div>
              <div class="row">
                <div class="label-wrap">
-                 <div class="label" data-i18n="hideThreadsButton">Hide Threads Button</div>
-                 <div class="desc" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</div>
+                 <div class="label" data-i18n="hideMessagesSeenStatus">Hide message seen status</div>
+                 <div class="desc" data-i18n="hideMessagesSeenStatusDesc">Hides the 'seen' status in direct messages.</div>
                </div>
-               <input id="hideThreadsButton" type="checkbox" />
+               <input id="hideMessagesSeenStatus" type="checkbox" />
              </div>
-           </div>
+            </div>
 
-           <div class="settings-card">
-             <div class="card-section-title">Display</div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="grayscaleMode">Grayscale</div>
+             <div class="settings-card">
+               <div class="card-section-title" data-i18n="hideAdsSection">Ads</div>
+               <div class="row">
+                 <div class="label-wrap">
+                   <div class="label" data-i18n="hideAds">Hide ads</div>
+                   <div class="desc" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</div>
+                 </div>
+                 <input id="hideAds" type="checkbox" />
+               </div>
+             </div>
+
+             <div class="settings-card">
+               <div class="card-section-title" data-i18n="appearanceSection">Appearance</div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="grayscaleMode">Grayscale</div>
                  <div class="desc" data-i18n="grayscaleModeDesc">Convert Instagram to grayscale mode.</div>
                </div>
                <input id="grayscaleMode" type="checkbox" />
              </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="squareShape">Square Shaped</div>
-                 <div class="desc" data-i18n="squareShapeDesc">Display all media in square format.</div>
-               </div>
-               <input id="squareShape" type="checkbox" />
-             </div>
-           </div>
-
-           <div class="actions">
-             <button id="save" data-i18n="save">Save</button>
-             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
-             <span id="status"></span>
-           </div>
-         </div>
-
-         <!-- EXPORT -->
-         <div class="panel" data-tab-panel="export">
-           <div class="panel-header">
-             <div class="panel-title" data-i18n="tabExport">Export</div>
-             <div class="panel-desc">Export followers and following lists from Instagram profiles.</div>
-           </div>
-
-           <div class="settings-card">
-             <div class="card-section-title">Behaviour</div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="showProfileExportShortcut">Show profile export shortcut</div>
-                 <div class="desc" data-i18n="showProfileExportShortcutDesc">Adds an Export Info action on profile pages to prefill the exporter.</div>
-               </div>
-               <input id="showProfileExportShortcut" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="exportMinDelay">Minimum delay (ms)</div>
-                 <div class="desc" data-i18n="exportMinDelayDesc">Lower values increase block/risk chance. Keep above 1200ms.</div>
-               </div>
-               <div class="delay-wrap">
-                 <div class="delay-row">
-                   <input type="range" id="delaySlider" min="1200" max="15000" step="100" value="1200" />
-                   <span class="delay-val" id="delayVal">1200</span>
-                 </div>
-                 <input id="exportMinDelayMs" type="number" min="1200" max="15000" step="100" value="1200" style="width:130px" />
-               </div>
-             </div>
-           </div>
-
-           <div class="risk-box">
-             <div class="risk-header">
-               <div class="risk-icon">⚠</div>
-               <div class="risk-title" data-i18n="exportRiskConsent">Export risk consent</div>
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="desc" data-i18n="exportRiskConsentDesc">I understand aggressive scraping can trigger temporary blocks or account restrictions.</div>
-               </div>
-               <input id="exportRiskConsent" type="checkbox" />
-             </div>
-           </div>
-
-           <div class="actions">
-             <button id="save" data-i18n="save">Save</button>
-             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
-             <span id="status"></span>
-           </div>
-         </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="squareShape">Square Shaped</div>
+                  <div class="desc"><span data-i18n="squareShapeDesc">Display all media in square format.</span><img class="opt-preview" src="assets/images/foramto-quadrado.png" alt="Square format preview" /></div>
+                </div>
+                <input id="squareShape" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="centerFeedLayout">Center feed layout</div>
+                  <div class="desc" data-i18n="centerFeedLayoutDesc">Keeps the feed centered and pins the right sidebar.</div>
+                </div>
+                <input id="centerFeedLayout" type="checkbox" />
+              </div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="showSidebarAvatarPreview">Show sidebar avatar preview</div>
+                  <div class="desc"><span data-i18n="showSidebarAvatarPreviewDesc">Shows a larger avatar tooltip when hovering sidebar suggestions.</span><img class="opt-preview" src="assets/images/tooltip-avatar.png" alt="Avatar tooltip preview" /></div>
+                </div>
+                <input id="showSidebarAvatarPreview" type="checkbox" />
+              </div>
+            </div>
+          </div>
 
          <!-- GENERAL -->
         <div class="panel" data-tab-panel="general">
           <div class="panel-header">
             <div class="panel-title" data-i18n="tabGeneral">General</div>
-            <div class="panel-desc">Core extension settings and display preferences.</div>
+            <div class="panel-desc" data-i18n="optionsPanelGeneralDesc">Core extension settings and display preferences.</div>
           </div>
 
           <div class="settings-card">
-            <div class="card-section-title">Core</div>
+            <div class="card-section-title" data-i18n="optionsSectionCore">Core</div>
             <div class="row">
               <div class="label-wrap">
                 <div class="label" data-i18n="enabled">Enable extension</div>
@@ -709,54 +788,20 @@
               </div>
               <input id="enabled" type="checkbox" />
             </div>
-            <div class="row">
-              <div class="label-wrap">
-                <div class="label" data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</div>
-                <div class="desc" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause active video when browser tab/window loses focus.</div>
-              </div>
-              <input id="pauseVideoWhenLeaveWindow" type="checkbox" />
-            </div>
              <div class="row">
                <div class="label-wrap">
-                 <div class="label" data-i18n="hideSponsored">Hide sponsored posts</div>
-                 <div class="desc" data-i18n="hideSponsoredDesc">Hides feed posts marked as sponsored.</div>
+                 <div class="label" data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</div>
+                 <div class="desc" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause active video when browser tab/window loses focus.</div>
                </div>
-               <input id="hideSponsored" type="checkbox" />
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="hideAds">Hide ads</div>
-                 <div class="desc" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</div>
-               </div>
-               <input id="hideAds" type="checkbox" />
+               <input id="pauseVideoWhenLeaveWindow" type="checkbox" />
              </div>
            </div>
 
-           <div class="settings-card">
-             <div class="card-section-title">Display</div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="font">Font</div>
-                 <div class="desc" data-i18n="fontDesc">Choose display font style.</div>
-               </div>
-               <select id="font">
-                 <option value="default" data-i18n="fontDefault">Default</option>
-                 <option value="roboto" data-i18n="fontRoboto">Roboto</option>
-                 <option value="poppins" data-i18n="fontPoppins">Poppins</option>
-                 <option value="merriweather" data-i18n="fontMerriweather">Merriweather</option>
-                 <option value="nunito" data-i18n="fontNunito">Nunito</option>
-                 <option value="gabarito" data-i18n="fontGabarito">Gabarito</option>
-                 <option value="playfair" data-i18n="fontPlayfair">Playfair</option>
-                 <option value="inter" data-i18n="fontInter">Inter</option>
-                 <option value="montserrat" data-i18n="fontMontserrat">Montserrat</option>
-                 <option value="noto-sans" data-i18n="fontNotoSans">Noto Sans</option>
-                 <option value="pixelify" data-i18n="fontPixelify">Pixelify</option>
-                 <option value="roboto-condensed" data-i18n="fontRobotoCondensed">Roboto Condensed</option>
-               </select>
-             </div>
-             <div class="row">
-               <div class="label-wrap">
-                 <div class="label" data-i18n="language">Language</div>
+            <div class="settings-card">
+              <div class="card-section-title" data-i18n="optionsSectionDisplay">Display</div>
+              <div class="row">
+                <div class="label-wrap">
+                  <div class="label" data-i18n="language">Language</div>
                  <div class="desc" data-i18n="languageDesc">Popup/options display language.</div>
                </div>
                <select id="language">
@@ -775,43 +820,33 @@
             <button id="reset" class="secondary" data-i18n="restoreDefaults">Restore defaults</button>
             <span id="status"></span>
            </div>
-         </div>
+          </div>
 
-       </main>
-    </div>
+         <div class="panel" data-tab-panel="changelog">
+           <div class="panel-header">
+              <div class="panel-title">Changelog</div>
+              <div class="panel-desc">Latest updates in a simple local page.</div>
+            </div>
+            <div class="changelog-box"><iframe class="changelog-frame" src="CHANGE_LOG.html" title="Changelog"></iframe></div>
+          </div>
 
-    <script>
-      // Tab switching
-      const tabBtns = document.querySelectorAll('.tab-btn');
-      const panels = document.querySelectorAll('.panel');
+          <div class="panel" data-tab-panel="donate">
+            <div class="panel-header">
+              <div class="panel-title" data-i18n="optionsDonateTitle">Support</div>
+              <div class="panel-desc" data-i18n="optionsDonateDesc">If this extension helps you, you can support the project.</div>
+            </div>
+            <div class="donate-card">
+              <div class="label" style="font-size:20px; font-weight:700; color:#a13c16;" data-i18n="optionsDonateHeadline">Keep Instagram Enhancer alive</div>
+              <div class="desc" style="font-size:14px; margin-top:8px; color:#5b2b15;" data-i18n="optionsDonateText">Your support directly funds fixes, updates, and new features.</div>
+              <div class="donate-actions">
+                <a class="donate-btn" href="https://lucashdo.com/support" target="_blank" rel="noopener" data-i18n="optionsTabDonate">Donate</a>
+                <a class="github-btn" href="https://github.com/LucasHenriqueDiniz/instagram-enhancer" target="_blank" rel="noopener" data-i18n="optionsGithub">GitHub</a>
+              </div>
+            </div>
+          </div>
 
-      tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          tabBtns.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const target = btn.dataset.tabTarget;
-          panels.forEach(p => {
-            p.classList.toggle('active', p.dataset.tabPanel === target);
-          });
-        });
-      });
-
-      // Delay slider sync
-      const slider = document.getElementById('delaySlider');
-      const delayNum = document.getElementById('exportMinDelayMs');
-      const delayVal = document.getElementById('delayVal');
-
-      if (slider) {
-        slider.addEventListener('input', () => {
-          delayNum.value = slider.value;
-          delayVal.textContent = slider.value;
-        });
-        delayNum.addEventListener('input', () => {
-          slider.value = delayNum.value;
-          delayVal.textContent = delayNum.value;
-        });
-      }
-    </script>
+        </main>
+     </div>
 
     <script src="dist/options/options.js"></script>
   </body>

@@ -1,44 +1,74 @@
-section>.x78zum5>.xp7jhwk+span:nth-child(2) {
+/* Hide comment trigger in reels/actions by icon geometry */
+.x1qhh985.xm0m39n.x9f619.xe8uvvx[role="button"][tabindex="0"]:has(div > svg > path[d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"]) {
   display: none !important;
 }
 
-section ul._a9z6._a9z9._a9za {
+[aria-haspopup="menu"]:has(svg > path[d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"]) {
   display: none !important;
 }
 
-svg[aria-label="Comment"] {
+/* Hide full comments block when collapsed */
+ul._a9z6._a9za[data-ig-comments-collapsed="1"] {
+  margin-bottom: 0 !important;
+}
+
+ul._a9z6._a9za[data-ig-comments-collapsed="1"] > * {
   display: none !important;
 }
 
-hr+.x5yr21d.xw2csxc.x1odjw0f.x1n2onr6 {
+/* Post page comments wrapper fallback */
+div.x5yr21d.xw2csxc.x1odjw0f.x1n2onr6[data-ig-comments-collapsed="1"] > * {
   display: none !important;
 }
 
-.x78zum5.x1q0g3np.xwib8y2.x1yrsyyn.x1xp8e9x.x13fuv20.x178xt8z.xdj266r.x11i5rnm.xat24cr.x1mh8g0r.xo1ph6p.x1pi30zi.x1swvt13 > span:nth-child(2):has(svg) {
-  display: none!important;
+[data-ig-comments-control="1"] {
+  margin: 8px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 12px;
+  background: rgba(127, 127, 127, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
 }
 
-article .x9f619.xjbqb8w.x78zum5.x168nmei.x13lgxp2.x5pf9jr.xo71vjh.x1uhb9sk.x1plvlek.xryxfnj.x1c4vz4f.x2lah0s.xdt5ytf.xqjyukv.x1qjc9v5.x1oa3qoh.x1nhvcw1:has(h3._a9zc) {
-  display: none!important;
+[data-ig-comments-status="1"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.9;
 }
 
-/* View 1 comment */
-.x9f619.xjbqb8w.x78zum5:nth-child(3) .x2lah0s.xdt5ytf.xqjyukv.x1qjc9v5.x1oa3qoh.x1nhvcw1:nth-last-child(2) span[style="----base-line-clamp-line-height: 18px; --lineHeight: 18px;"] {
-  display: none!important;
+button[data-ig-comments-toggle="1"] {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(127, 127, 127, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-/* Comment section (opened post) */
-._a9z6._a9za > div.xryxfnj:nth-child(2),
-._a9z6._a9za > div.xryxfnj:nth-child(3) {
-  display: none!important;
+button[data-ig-comments-toggle="1"]:hover {
+  background: rgba(127, 127, 127, 0.15);
+  border-color: rgba(127, 127, 127, 0.65);
 }
 
-/* Reels Comment section */
-.x1qhh985.xm0m39n.x9f619.xe8uvvx[role="button"][tabindex="0"]:has(div>svg>path[d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"]) {
-  display: none!important;
-}
-
-
-[aria-haspopup="menu"]:has(svg>path[d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"]) {
-  display: none !important;
+@media (max-width: 700px) {
+  [data-ig-comments-control="1"] {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -1,0 +1,4 @@
+a:has(svg path[d^="M9.5 11h5c1.379"]),
+span:has(a:has(svg path[d^="M9.5 11h5c1.379"])) {
+  display: none !important;
+}

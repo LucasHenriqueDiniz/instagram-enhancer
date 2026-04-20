@@ -245,16 +245,36 @@ function bindMasterToggle(settings: Settings): void {
 }
 
 function setupOpenSettingsLinks(): void {
-  const links = [
-    document.getElementById("openOptions") as HTMLAnchorElement | null,
-    document.getElementById("openOptions2") as HTMLAnchorElement | null
-  ];
+  const triggers = [
+    document.getElementById("openOptions"),
+    document.getElementById("openOptions2"),
+    document.getElementById("openOptionsFooter")
+  ].filter((node): node is HTMLElement => node instanceof HTMLElement);
 
-  links.forEach((link) => {
-    if (!link) return;
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      chrome.runtime.openOptionsPage();
+  const optionsUrl = chrome.runtime.getURL("options.html");
+
+  const openSettingsPage = async (): Promise<void> => {
+    try {
+      await chrome.runtime.openOptionsPage();
+      return;
+    } catch (error) {
+      console.warn(`${LOG} openOptionsPage failed, falling back to tab open`, error);
+    }
+
+    try {
+      await chrome.tabs.create({ url: optionsUrl });
+      return;
+    } catch (error) {
+      console.warn(`${LOG} chrome.tabs.create failed, falling back to location`, error);
+    }
+
+    window.location.href = optionsUrl;
+  };
+
+  triggers.forEach((trigger) => {
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      void openSettingsPage();
     });
   });
 }
@@ -267,6 +287,82 @@ function setupQuickLinks(activateTab: (target: string) => void): void {
       if (target) activateTab(target);
     });
   });
+}
+
+function setupInfoTooltips(): void {
+  const wrappers = Array.from(document.querySelectorAll<HTMLElement>(".info-icon-wrapper"));
+  const floating = document.createElement("div");
+  floating.className = "floating-info-tooltip";
+  floating.setAttribute("aria-hidden", "true");
+  document.body.appendChild(floating);
+
+  const hideAll = (): void => {
+    floating.classList.remove("show");
+  };
+
+  const placeTooltip = (wrapper: HTMLElement): void => {
+    const source = wrapper.querySelector<HTMLElement>(".info-tooltip-text");
+    if (!source) return;
+
+    floating.innerHTML = source.innerHTML;
+    floating.classList.add("show");
+    floating.dataset.placement = "top";
+    const viewportMaxWidth = Math.max(200, window.innerWidth - 20);
+    floating.style.maxWidth = `${viewportMaxWidth}px`;
+
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const margin = 10;
+    let tooltipRect = floating.getBoundingClientRect();
+
+    const naturalHeight = tooltipRect.height;
+    const naturalWidth = tooltipRect.width;
+    const maxHeightNoScroll = Math.max(80, window.innerHeight - margin * 2);
+
+    if (naturalHeight > maxHeightNoScroll) {
+      const scale = maxHeightNoScroll / naturalHeight;
+      const nextWidth = Math.max(180, Math.min(viewportMaxWidth, Math.floor(naturalWidth * scale)));
+      floating.style.maxWidth = `${nextWidth}px`;
+      tooltipRect = floating.getBoundingClientRect();
+    }
+
+    let left = wrapperRect.left + wrapperRect.width / 2 - tooltipRect.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tooltipRect.width - margin, left));
+
+    const spaceAbove = wrapperRect.top - margin;
+    const spaceBelow = window.innerHeight - wrapperRect.bottom - margin;
+
+    let placement: "top" | "bottom" = spaceAbove >= spaceBelow ? "top" : "bottom";
+    let top =
+      placement === "top"
+        ? wrapperRect.top - tooltipRect.height - 10
+        : wrapperRect.bottom + 10;
+
+    top = Math.max(margin, Math.min(window.innerHeight - tooltipRect.height - margin, top));
+
+    floating.style.left = `${left}px`;
+    floating.style.top = `${top}px`;
+    floating.dataset.placement = placement;
+  };
+
+  for (const wrapper of wrappers) {
+    const tooltip = wrapper.querySelector<HTMLElement>(".info-tooltip-text");
+    if (!tooltip) continue;
+
+    const show = (): void => {
+      hideAll();
+      placeTooltip(wrapper);
+    };
+
+    const hide = (): void => {
+      hideAll();
+    };
+
+    wrapper.addEventListener("mouseenter", show);
+    wrapper.addEventListener("mouseleave", hide);
+  }
+
+  window.addEventListener("scroll", hideAll, true);
+  window.addEventListener("resize", hideAll);
 }
 
 function setupCommentsUi(language: Settings["language"]): void {
@@ -423,9 +519,9 @@ function bindToggle(
     | "showMediaBarOnStories"
     | "showMediaBarOnPosts"
     | "showFullscreenButton"
-    | "rememberVideoVolume"
-    | "pauseVideoWhenLeaveWindow"
-    | "hideSponsored"
+     | "rememberVideoVolume"
+     | "pauseVideoWhenLeaveWindow"
+     | "enableAutoloop"
     | "hideAds"
   >
 ): void {
@@ -467,11 +563,12 @@ async function render(): Promise<void> {
   const showMediaBarOnStories = document.getElementById("showMediaBarOnStories") as HTMLInputElement | null;
   const showMediaBarOnPosts = document.getElementById("showMediaBarOnPosts") as HTMLInputElement | null;
   const showFullscreenButton = document.getElementById("showFullscreenButton") as HTMLInputElement | null;
-  const rememberVideoVolume = document.getElementById("rememberVideoVolume") as HTMLInputElement | null;
-   const pauseVideoWhenLeaveWindow = document.getElementById("pauseVideoWhenLeaveWindow") as HTMLInputElement | null;
-    const hideSponsored = document.getElementById("hideSponsored") as HTMLInputElement | null;
+   const rememberVideoVolume = document.getElementById("rememberVideoVolume") as HTMLInputElement | null;
+    const pauseVideoWhenLeaveWindow = document.getElementById("pauseVideoWhenLeaveWindow") as HTMLInputElement | null;
+    const enableAutoloop = document.getElementById("enableAutoloop") as HTMLInputElement | null;
+     const hideSponsored = document.getElementById("hideSponsored") as HTMLInputElement | null;
     const hideAds = document.getElementById("hideAds") as HTMLInputElement | null;
-    const language = document.getElementById("language") as HTMLSelectElement | null;
+    const popupLanguage = document.getElementById("popupLanguage") as HTMLSelectElement | null;
    // Bem-estar
    const hideMessagesSeenStatus = document.getElementById("hideMessagesSeenStatus") as HTMLInputElement | null;
    const hideReels = document.getElementById("hideReels") as HTMLInputElement | null;
@@ -482,8 +579,15 @@ async function render(): Promise<void> {
     const hideComments = document.getElementById("hideComments") as HTMLInputElement | null;
      const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
      const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
+     const hideFloatingRepost = document.getElementById("hideFloatingRepost") as HTMLInputElement | null;
      const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
-    const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
+     const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
+     const centerFeedLayout = document.getElementById("centerFeedLayout") as HTMLInputElement | null;
+     const hideSidebarSuggestions = document.getElementById("hideSidebarSuggestions") as HTMLInputElement | null;
+     const hideMessagesOverlay = document.getElementById("hideMessagesOverlay") as HTMLInputElement | null;
+     const hideMetaMenuButton = document.getElementById("hideMetaMenuButton") as HTMLInputElement | null;
+     const showSidebarAvatarPreview = document.getElementById("showSidebarAvatarPreview") as HTMLInputElement | null;
+     const improvePerformance = document.getElementById("improvePerformance") as HTMLInputElement | null;
 
    if (showDownloadButton) showDownloadButton.checked = settings.showDownloadButton;
    if (showDownloadButtonForVideos) showDownloadButtonForVideos.checked = settings.showDownloadButtonForVideos;
@@ -495,11 +599,17 @@ async function render(): Promise<void> {
    if (showMediaBarOnStories) showMediaBarOnStories.checked = settings.showMediaBarOnStories;
    if (showMediaBarOnPosts) showMediaBarOnPosts.checked = settings.showMediaBarOnPosts;
    if (showFullscreenButton) showFullscreenButton.checked = settings.showFullscreenButton;
-   if (rememberVideoVolume) rememberVideoVolume.checked = settings.rememberVideoVolume;
-    if (pauseVideoWhenLeaveWindow) pauseVideoWhenLeaveWindow.checked = settings.pauseVideoWhenLeaveWindow;
-     if (hideSponsored) hideSponsored.checked = settings.hideSponsored;
-     if (hideAds) hideAds.checked = settings.hideAds;
-     if (language) language.value = settings.language;
+    if (rememberVideoVolume) rememberVideoVolume.checked = settings.rememberVideoVolume;
+     if (pauseVideoWhenLeaveWindow) pauseVideoWhenLeaveWindow.checked = settings.pauseVideoWhenLeaveWindow;
+      if (enableAutoloop) enableAutoloop.checked = settings.enableAutoloop;
+      const adToggleValue = settings.hideAds;
+      if (hideAds) hideAds.checked = adToggleValue;
+     if (popupLanguage) popupLanguage.value = settings.language;
+
+    const footerVersion = document.getElementById("footerVersion");
+    if (footerVersion) {
+      footerVersion.textContent = `v${chrome.runtime.getManifest().version}`;
+    }
 
     if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = settings.hideMessagesSeenStatus;
     if (hideReels) hideReels.checked = settings.hideReels;
@@ -510,12 +620,20 @@ async function render(): Promise<void> {
     if (hideComments) hideComments.checked = settings.hideComments;
      if (hideNotes) hideNotes.checked = settings.hideNotes;
      if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
+     if (hideFloatingRepost) hideFloatingRepost.checked = settings.hideFloatingRepost;
      if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
     if (squareShape) squareShape.checked = settings.squareShape;
+    if (centerFeedLayout) centerFeedLayout.checked = settings.centerFeedLayout;
+    if (hideSidebarSuggestions) hideSidebarSuggestions.checked = settings.hideSidebarSuggestions;
+    if (hideMessagesOverlay) hideMessagesOverlay.checked = settings.hideMessagesOverlay;
+     if (hideMetaMenuButton) hideMetaMenuButton.checked = settings.hideMetaMenuButton;
+     if (showSidebarAvatarPreview) showSidebarAvatarPreview.checked = settings.showSidebarAvatarPreview;
+     if (improvePerformance) improvePerformance.checked = settings.improvePerformance;
 
-   bindMasterToggle(settings);
-   setupOpenSettingsLinks();
-   setupQuickLinks(activateTab);
+  bindMasterToggle(settings);
+  setupOpenSettingsLinks();
+  setupQuickLinks(activateTab);
+  setupInfoTooltips();
 
    bindToggle("showDownloadButton");
    bindToggle("showDownloadButtonForVideos");
@@ -529,8 +647,20 @@ async function render(): Promise<void> {
    bindToggle("showFullscreenButton");
      bindToggle("rememberVideoVolume");
      bindToggle("pauseVideoWhenLeaveWindow");
-     bindToggle("hideSponsored");
-     bindToggle("hideAds");
+     bindToggle("enableAutoloop");
+
+    const bindAdsTogglePair = (input: HTMLInputElement | null): void => {
+      if (!input) return;
+      input.addEventListener("change", async () => {
+        const checked = input.checked;
+        if (hideAds) hideAds.checked = checked;
+        const updated = await patchSettings({ hideSponsored: checked, hideAds: checked });
+        await notifyActiveTab({ type: "SETTINGS_UPDATED", settings: updated });
+        setStatus(t("settingsSaved", updated.language));
+      });
+    };
+
+    bindAdsTogglePair(hideAds);
 
     bindToggle("hideMessagesSeenStatus" as any);
     bindToggle("hideReels" as any);
@@ -541,15 +671,27 @@ async function render(): Promise<void> {
     bindToggle("hideComments" as any);
      bindToggle("hideNotes" as any);
      bindToggle("hideThreadsButton" as any);
+     bindToggle("hideFloatingRepost" as any);
      bindToggle("grayscaleMode" as any);
     bindToggle("squareShape" as any);
+    bindToggle("centerFeedLayout" as any);
+    bindToggle("hideSidebarSuggestions" as any);
+    bindToggle("hideMessagesOverlay" as any);
+    bindToggle("hideMetaMenuButton" as any);
+    bindToggle("showSidebarAvatarPreview" as any);
 
   setupExporterUi(settings, activateTab);
   setupCommentsUi(settings.language);
 
-  language?.addEventListener("change", async () => {
-    await patchSettings({ language: language.value as Settings["language"] });
+  popupLanguage?.addEventListener("change", async () => {
+    await patchSettings({ language: popupLanguage.value as Settings["language"] });
     window.location.reload();
+  });
+
+  improvePerformance?.addEventListener("change", async () => {
+    const updated = await patchSettings({ improvePerformance: improvePerformance.checked });
+    await notifyActiveTab({ type: "SETTINGS_UPDATED", settings: updated });
+    setStatus(t("settingsSaved", updated.language));
   });
 
   setupThemeSelector(settings);

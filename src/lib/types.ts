@@ -12,6 +12,7 @@ export type Settings = {
    showFullscreenButton: boolean;
    rememberVideoVolume: boolean;
    pauseVideoWhenLeaveWindow: boolean;
+   enableAutoloop: boolean;
    hideSponsored: boolean;
    hideAds: boolean;
    showProfileExportShortcut: boolean;
@@ -25,19 +26,25 @@ export type Settings = {
    hideStoriesMainPage: boolean;
    // Bem-estar - Privacy & Reduction
     hideVanityMetrics: boolean;
-    hideComments: boolean;
-    hideNotes: boolean;
-    hideThreadsButton: boolean;
-     // Bem-estar - Display
-     grayscaleMode: boolean;
-    squareShape: boolean;
-    hideFloatingRepost: boolean;
-     font: string;
-    // Home - Privacy
-    hideMessagesSeenStatus: boolean;
-    // UI Theme
-    uiTheme: "auto" | "light" | "dark";
-  };
+     hideComments: boolean;
+     hideNotes: boolean;
+     hideThreadsButton: boolean;
+      // Bem-estar - Display
+      grayscaleMode: boolean;
+      squareShape: boolean;
+      centerFeedLayout: boolean;
+      hideSidebarSuggestions: boolean;
+      hideMessagesOverlay: boolean;
+       hideMetaMenuButton: boolean;
+       showSidebarAvatarPreview: boolean;
+       hideFloatingRepost: boolean;
+      // Home - Privacy
+      hideMessagesSeenStatus: boolean;
+      // UI Theme
+      uiTheme: "auto" | "light" | "dark";
+      // DEV tools
+      improvePerformance: boolean;
+    };
 
 export type ExportMode = "followers" | "following";
 

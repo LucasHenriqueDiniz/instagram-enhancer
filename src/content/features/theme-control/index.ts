@@ -18,22 +18,10 @@ const cssFeatures: Record<string, { styleId: string; cssFile: string }> = {
   // FASE 5: Display Customization
   grayscaleMode: { styleId: "ig-enhancer-grayscale", cssFile: "grayscale.css" },
   squareShape: { styleId: "ig-enhancer-square-shaped", cssFile: "square_shaped.css" },
-};
-
-// Fonts mapping
-const fontFeatures: Record<string, { styleId: string; cssFile: string }> = {
-  caprasimo: { styleId: "ig-enhancer-font-caprasimo", cssFile: "fonts/caprasimo.css" },
-  gabarito: { styleId: "ig-enhancer-font-gabarito", cssFile: "fonts/gabarito.css" },
-  inter: { styleId: "ig-enhancer-font-inter", cssFile: "fonts/inter.css" },
-  merriweather: { styleId: "ig-enhancer-font-merriweather", cssFile: "fonts/merriweather.css" },
-  montserrat: { styleId: "ig-enhancer-font-montserrat", cssFile: "fonts/montserrat.css" },
-  noto_sans: { styleId: "ig-enhancer-font-noto-sans", cssFile: "fonts/noto_sans.css" },
-  nunito: { styleId: "ig-enhancer-font-nunito", cssFile: "fonts/nunito.css" },
-  pixelify: { styleId: "ig-enhancer-font-pixelify", cssFile: "fonts/pixelify.css" },
-  playfair: { styleId: "ig-enhancer-font-playfair", cssFile: "fonts/playfair.css" },
-  poppins: { styleId: "ig-enhancer-font-poppins", cssFile: "fonts/poppins.css" },
-  roboto: { styleId: "ig-enhancer-font-roboto", cssFile: "fonts/roboto.css" },
-  roboto_condensed: { styleId: "ig-enhancer-font-roboto-condensed", cssFile: "fonts/roboto_condensed.css" },
+  centerFeedLayout: { styleId: "ig-enhancer-center-feed-layout", cssFile: "center_feed_layout.css" },
+  hideSidebarSuggestions: { styleId: "ig-enhancer-hide-sidebar-suggestions", cssFile: "hide_sidebar_suggestions.css" },
+  hideMessagesOverlay: { styleId: "ig-enhancer-hide-messages-overlay", cssFile: "hide_messages_overlay.css" },
+  hideMetaMenuButton: { styleId: "ig-enhancer-hide-meta-menu-button", cssFile: "hide_meta_menu_button.css" },
 };
 
 // Cache for loaded CSS files
@@ -294,7 +282,7 @@ async function setupCssFeatures(settings: Settings): Promise<void> {
 
   console.log(`${LOG} setupCssFeatures: starting`);
 
-  // Load CSS features (not font)
+  // Load CSS features
   for (const [featureKey, { styleId, cssFile }] of Object.entries(cssFeatures)) {
     const isEnabled = (settings as any)[featureKey];
     console.log(`${LOG} Feature ${featureKey}: ${isEnabled ? "enabled" : "disabled"}`);
@@ -305,22 +293,6 @@ async function setupCssFeatures(settings: Settings): Promise<void> {
         injectCssStyle(styleId, cssContent);
       } else {
         console.warn(`${LOG} No CSS content for ${featureKey}`);
-      }
-    } else {
-      removeCssStyle(styleId);
-    }
-  }
-
-  // Load font CSS
-  const currentFont = settings.font || "default";
-  console.log(`${LOG} Current font: ${currentFont}`);
-  
-  for (const [fontKey, { styleId, cssFile }] of Object.entries(fontFeatures)) {
-    if (currentFont === fontKey) {
-      console.log(`${LOG} Loading font: ${fontKey}`);
-      const cssContent = await loadCssFile(cssFile);
-      if (cssContent) {
-        injectCssStyle(styleId, cssContent);
       }
     } else {
       removeCssStyle(styleId);

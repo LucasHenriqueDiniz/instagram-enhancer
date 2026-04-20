@@ -4,9 +4,11 @@
   "description": "__MSG_extDescription__",
   "version": "1.0.0",
   "default_locale": "en",
-  "permissions": ["storage", "tabs", "downloads"],
+  "permissions": ["storage", "tabs", "downloads", "declarativeNetRequest"],
   "host_permissions": [
     "https://www.instagram.com/*",
+    "https://edge-chat.instagram.com/*",
+    "https://gateway.instagram.com/*",
     "https://*.cdninstagram.com/*",
     "https://*.fbcdn.net/*",
     "https://i.instagram.com/*"
@@ -43,7 +45,7 @@
   ],
   "web_accessible_resources": [
      {
-       "resources": ["assets/icons/*.svg", "src/assets/css/*.css", "src/assets/css/fonts/*.css", "dist/content/no-pause-page.js"],
+       "resources": ["assets/icons/*.svg", "src/assets/css/*.css", "dist/content/no-pause-page.js", "dist/content/video-hijack.js", "CHANGE_LOG.md", "CHANGE_LOG.html"],
        "matches": ["https://www.instagram.com/*"]
      }
     ]

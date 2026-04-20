@@ -102,10 +102,12 @@
            grid-template-columns: repeat(5, 1fr);
            gap: 0;
            background: var(--card);
-            border-bottom: 1px solid var(--border);
-            padding: 0 12px;
-            flex-shrink: 0;
-          }
+             border-bottom: 1px solid var(--border);
+             padding: 0 12px;
+             flex-shrink: 0;
+             position: relative;
+             z-index: 1;
+           }
        .tab-btn {
          padding: 10px 4px 9px;
          font-size: 11.5px;
@@ -130,7 +132,9 @@
              overflow-x: hidden;
              flex: 1;
              min-height: 0;
-           }
+             position: relative;
+             z-index: 2;
+            }
        
        /* Custom scrollbar */
        .panel::-webkit-scrollbar {
@@ -495,30 +499,23 @@
         justify-content: space-between;
         gap: 10px;
       }
-      .footer-lang {
+      .footer-left,
+      .footer-right {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
       }
-      .footer-lang-label {
+      .footer-version {
         font-size: 11px;
         color: var(--muted);
         font-weight: 500;
-      }
-      .footer-lang select {
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 3px 6px;
-        background: var(--surface);
-        color: var(--text);
-        font-size: 11px;
-        font-family: 'DM Sans', sans-serif;
-        outline: none;
+        font-family: 'DM Mono', monospace;
       }
       .status {
         font-size: 11px;
         color: var(--muted);
         min-height: 14px;
+        text-align: right;
       }
       .github-link {
         display: flex;
@@ -533,6 +530,25 @@
         transition: background 0.15s, color 0.15s;
       }
       .github-link:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .settings-link {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+      }
+      .settings-link:hover {
         background: var(--accent-soft);
         color: var(--accent);
       }
@@ -565,40 +581,62 @@
          border-color: var(--accent);
          color: var(--accent);
        }
-       .info-tooltip-text {
-         position: absolute;
-         bottom: calc(100% + 10px);
-         left: 50%;
-         transform: translateX(-50%);
-         background: var(--text);
-         color: var(--card);
-         padding: 10px 12px;
+        .info-tooltip-text {
+          display: none !important;
+        }
+
+        .floating-info-tooltip {
+          position: fixed;
+          top: 0;
+          left: 0;
+          transform: none;
+          background: var(--text);
+          color: var(--card);
+          padding: 10px 12px;
          border-radius: 6px;
          font-size: 12px;
          line-height: 1.4;
          white-space: normal;
-         min-width: 250px;
-         max-width: 300px;
-         opacity: 0;
-         pointer-events: none;
-         transition: opacity 0.2s;
-         z-index: 10000;
-         visibility: hidden;
-         box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-       }
-       .info-icon-wrapper:hover .info-tooltip-text {
-         opacity: 1;
-         visibility: visible;
-       }
-       .info-tooltip-text::after {
-         content: "";
-         position: absolute;
-         top: 100%;
-         left: 50%;
-         transform: translateX(-50%);
-         border: 6px solid transparent;
-         border-top-color: var(--text);
-       }
+          min-width: 0;
+          max-width: min(300px, calc(100vw - 20px));
+          max-height: none;
+          overflow: hidden;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.2s;
+          z-index: 2147483647;
+          visibility: hidden;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .info-tooltip-media {
+          display: block;
+          width: 100%;
+          max-width: 280px;
+          max-height: 180px;
+          border-radius: 6px;
+          margin-top: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          object-fit: contain;
+        }
+       .floating-info-tooltip.show {
+          opacity: 1;
+          visibility: visible;
+        }
+        .floating-info-tooltip::after {
+          content: "";
+          position: absolute;
+          top: 100%;
+          left: 50%;
+          transform: translateX(-50%);
+          border: 6px solid transparent;
+          border-top-color: var(--text);
+        }
+        .floating-info-tooltip[data-placement="bottom"]::after {
+          top: auto;
+          bottom: 100%;
+          border-top-color: transparent;
+          border-bottom-color: var(--text);
+        }
      </style>
      <link rel="stylesheet" href="../src/styles/tabs.css" />
    </head>
@@ -629,9 +667,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23,7 16,12 23,17 23,7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
         <span data-i18n="tabMedia">Media</span>
       </button>
-       <button type="button" class="tab-btn" data-tab-target="wellbeing">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
-         <span data-i18n="tabBemEstar">Bem-estar</span>
+       <button type="button" class="tab-btn" data-tab-target="hide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/></svg>
+         <span data-i18n="tabHide">Hide</span>
        </button>
         <button type="button" class="tab-btn" data-tab-target="export">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16,6 12,2 8,6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -650,22 +688,10 @@
          <div class="row">
            <div class="label-wrap">
              <span class="label">
-               <span data-i18n="showDownloadButton">Show media buttons</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="showDownloadButtonDesc">Adds download button to photos and videos.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="showDownloadButton" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
                <span data-i18n="showOpenButton">Show open button</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="showOpenButtonDesc">Opens media in a new tab.</span>
+                  <span class="info-tooltip-text"><span data-i18n="showOpenButtonDesc">Opens media in a new tab.</span><img class="info-tooltip-media" src="assets/images/open-button.png" alt="Open button preview" /></span>
                </span>
              </span>
            </div>
@@ -711,16 +737,28 @@
      </div>
 
     <!-- MEDIA -->
-     <div class="panel" data-tab-panel="media" id="panel-media">
-       <div class="section-title" data-i18n="tabMedia">Media controls</div>
-       <div class="rows-card">
-         <div class="row">
+      <div class="panel" data-tab-panel="media" id="panel-media">
+        <div class="section-title" data-i18n="tabMedia">Media controls</div>
+        <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="showDownloadButton">Show media buttons</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="showDownloadButtonDesc">Adds download button to photos and videos.</span><img class="info-tooltip-media" src="assets/images/midia-bar.png" alt="Media bar preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="showDownloadButton" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
            <div class="label-wrap">
              <span class="label">
                <span data-i18n="enableVideoControls">Enable video controls</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="enableVideoControlsDesc">Custom play/seek/fullscreen bar.</span>
+                  <span class="info-tooltip-text"><span data-i18n="enableVideoControlsDesc">Custom play/seek/fullscreen bar.</span><img class="info-tooltip-media" src="assets/images/midia-bar.png" alt="Media bar preview" /></span>
                </span>
              </span>
            </div>
@@ -732,9 +770,9 @@
                <span data-i18n="showMediaBarOnFeed">Media bar on feed</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text">Show media controls on feed videos.</span>
-               </span>
-             </span>
+                  <span class="info-tooltip-text">Show media controls on feed videos.<img class="info-tooltip-media" src="assets/images/midia-bar.png" alt="Media bar preview" /></span>
+                </span>
+              </span>
            </div>
            <label class="switch"><input id="showMediaBarOnFeed" type="checkbox" /><span class="slider"></span></label>
          </div>
@@ -744,7 +782,7 @@
                <span data-i18n="showMediaBarOnStories">Media bar on stories</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text">Show media controls on stories.</span>
+                  <span class="info-tooltip-text">Show media controls on stories.<img class="info-tooltip-media" src="assets/images/midia-bar.png" alt="Media bar preview" /></span>
                </span>
              </span>
            </div>
@@ -768,7 +806,7 @@
                <span data-i18n="showFullscreenButton">Fullscreen button</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text">Show fullscreen button in media controls.</span>
+                  <span class="info-tooltip-text">Show fullscreen button in media controls.<img class="info-tooltip-media" src="assets/images/fullscreen.png" alt="Fullscreen button preview" /></span>
                </span>
              </span>
            </div>
@@ -786,68 +824,80 @@
            </div>
            <label class="switch"><input id="rememberVideoVolume" type="checkbox" /><span class="slider"></span></label>
          </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause video on tab blur.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="pauseVideoWhenLeaveWindow" type="checkbox" /><span class="slider"></span></label>
-         </div>
-        </div>
-     </div>
-
-     <!-- WELLBEING -->
-     <div class="panel" data-tab-panel="wellbeing" id="panel-wellbeing">
-       <div class="section-title" data-i18n="wellbeingReelsStories">Reels & Stories</div>
-       <div class="rows-card">
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideReels">Hide Reels</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideReelsDesc">Remove reels section and hide reels videos from feed.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideReels" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideExplore">Hide Explore</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideExploreDesc">Hide explore page and redirect to home.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideExplore" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideStories">Hide Stories (everywhere)</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideStoriesDesc">Remove stories from all places on Instagram.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideStories" type="checkbox" /><span class="slider"></span></label>
-         </div>
           <div class="row">
             <div class="label-wrap">
               <span class="label">
-                <span data-i18n="hideStoriesMainPage">Hide Stories (main page only)</span>
+                <span data-i18n="pauseVideoWhenLeaveWindow">Pause when leaving window</span>
                 <span class="info-icon-wrapper">
                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                  <span class="info-tooltip-text" data-i18n="hideStoriesMainPageDesc">Remove stories only from main feed.</span>
+                  <span class="info-tooltip-text" data-i18n="pauseVideoWhenLeaveWindowDesc">Pause video on tab blur.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="pauseVideoWhenLeaveWindow" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="enableAutoloop">Enable autoloop</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="enableAutoloopDesc">Videos restart when they finish.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="enableAutoloop" type="checkbox" /><span class="slider"></span></label>
+          </div>
+         </div>
+      </div>
+
+     <!-- HIDE -->
+     <div class="panel" data-tab-panel="hide" id="panel-hide">
+       <div class="section-title" data-i18n="hideFeedNavSection">Feed & Navigation</div>
+       <div class="rows-card">
+         <div class="row">
+           <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideReels">Hide Reels</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideReelsDesc">Hides the Reels tab and feed reels.</span><img class="info-tooltip-media" src="assets/images/reels-btn.png" alt="Reels button preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideReels" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideExplore">Hide Explore</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideExploreDesc">Hides the Explore tab.</span><img class="info-tooltip-media" src="assets/images/explore-btn.png" alt="Explore button preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideExplore" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideStories">Hide Stories</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideStoriesDesc">Hides stories on the main feed.</span><img class="info-tooltip-media" src="assets/images/stories.png" alt="Stories preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideStories" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideStoriesMainPage">Hide Stories sidebar</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideStoriesMainPageDesc">Hides the stories section on the main page.</span><img class="info-tooltip-media" src="assets/images/stories-sidebar.png" alt="Stories sidebar preview" /></span>
                 </span>
               </span>
             </div>
@@ -856,96 +906,140 @@
           <div class="row">
             <div class="label-wrap">
               <span class="label">
+                <span data-i18n="hideSidebarSuggestions">Hide sidebar suggestions</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideSidebarSuggestionsDesc">Removes the suggestions block on the right sidebar.</span><img class="info-tooltip-media" src="assets/images/suggestions-bar.png" alt="Suggestions sidebar preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideSidebarSuggestions" type="checkbox" /><span class="slider"></span></label>
+          </div>
+       </div>
+
+       <div class="section-title" data-i18n="hideUiSection">Interface & Distractions</div>
+       <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
                 <span data-i18n="hideFloatingRepost">Hide Repost bubble</span>
                 <span class="info-icon-wrapper">
                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                  <span class="info-tooltip-text" data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</span>
+                  <span class="info-tooltip-text"><span data-i18n="hideFloatingRepostDesc">Hide the floating repost bubble overlay on posts.</span><img class="info-tooltip-media" src="assets/images/repost-bubble.png" alt="Repost bubble preview" /></span>
                 </span>
               </span>
             </div>
             <label class="switch"><input id="hideFloatingRepost" type="checkbox" /><span class="slider"></span></label>
           </div>
-        </div>
-
-       <div class="section-title" data-i18n="wellbeingPrivacyReduction">Privacy & Reduction</div>
-       <div class="rows-card">
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideVanityMetrics">Hide Vanity Metrics</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideVanityMetricsDesc">Hide likes, followers count, and view counts.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideVanityMetrics" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideComments">Hide Comments</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideCommentsDesc">Hide comment sections on posts.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideComments" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideNotes">Hide Notes</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideNotesDesc">Hide notes feature.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideNotes" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideThreadsButton">Hide Threads Button</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideThreadsButtonDesc">Remove Threads button from navigation.</span>
-               </span>
-             </span>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideMessagesOverlay">Hide messages overlay</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideMessagesOverlayDesc">Hides the floating messages panel overlay.</span><img class="info-tooltip-media" src="assets/images/messages-overlay.png" alt="Messages overlay preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideMessagesOverlay" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideThreadsButton">Hide Threads button</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideThreadsButtonDesc">Hides the Threads app button.</span>
+                </span>
+              </span>
             </div>
             <label class="switch"><input id="hideThreadsButton" type="checkbox" /><span class="slider"></span></label>
-           </div>
-         </div>
-
-         <div class="section-title" data-i18n="wellbeingDisplay">Display</div>
-       <div class="rows-card">
+          </div>
          <div class="row">
            <div class="label-wrap">
              <span class="label">
-               <span data-i18n="grayscaleMode">Grayscale</span>
+               <span data-i18n="hideMetaMenuButton">Hide Meta menu button</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="grayscaleModeDesc">Convert Instagram to grayscale mode.</span>
+                  <span class="info-tooltip-text"><span data-i18n="hideMetaMenuButtonDesc">Hides the 'Also from Meta' menu entry in the sidebar.</span><img class="info-tooltip-media" src="assets/images/tambme-no-meta-button.png" alt="Meta menu button preview" /></span>
                </span>
              </span>
            </div>
-           <label class="switch"><input id="grayscaleMode" type="checkbox" /><span class="slider"></span></label>
+           <label class="switch"><input id="hideMetaMenuButton" type="checkbox" /><span class="slider"></span></label>
          </div>
-           <div class="row">
-             <div class="label-wrap">
-               <span class="label">
-                 <span data-i18n="squareShape">Square Shaped</span>
-                 <span class="info-icon-wrapper">
-                   <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                   <span class="info-tooltip-text" data-i18n="squareShapeDesc">Display all media in square format.</span>
-                 </span>
-               </span>
-             </div>
-             <label class="switch"><input id="squareShape" type="checkbox" /><span class="slider"></span></label>
-           </div>
-        </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideNotes">Hide notes</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideNotesDesc">Hides notes and activity status.</span><img class="info-tooltip-media" src="assets/images/notes.png" alt="Notes preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideNotes" type="checkbox" /><span class="slider"></span></label>
+          </div>
+       </div>
+
+       <div class="section-title" data-i18n="hideSocialSection">Social</div>
+       <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideComments">Hide comments</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideCommentsDesc">Hides the comments section.</span><img class="info-tooltip-media" src="assets/images/esconder-coemntarios.png" alt="Hide comments preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideComments" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideVanityMetrics">Hide vanity metrics</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="hideVanityMetricsDesc">Hides likes and comment counts.</span><img class="info-tooltip-media" src="assets/images/metricas-vaidade.png" alt="Vanity metrics preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideVanityMetrics" type="checkbox" /><span class="slider"></span></label>
+          </div>
+       </div>
+
+       <div class="section-title" data-i18n="hideAdsSection">Ads</div>
+       <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideAds">Hide ads</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideAdsDesc">Hides advertisement posts from feed with smooth animation.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideAds" type="checkbox" /><span class="slider"></span></label>
+          </div>
+       </div>
+
+       <div class="section-title" data-i18n="hidePrivacySection">Privacy</div>
+       <div class="rows-card">
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="hideMessagesSeenStatus">Hide message seen status</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Hides the 'seen' status in direct messages.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
+          </div>
+       </div>
       </div>
 
        <!-- EXPORT -->
@@ -1053,49 +1147,58 @@
              </div>
            </div>
          </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="hideMessagesSeenStatus">Hide "Seen" in Direct</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="hideMessagesSeenStatusDesc">Prevents sending your "Seen" status in Instagram Direct Messages.</span>
-               </span>
-             </span>
-           </div>
-           <label class="switch"><input id="hideMessagesSeenStatus" type="checkbox" /><span class="slider"></span></label>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="font">Font</span>
-               <span class="info-icon-wrapper">
-                 <button type="button" class="info-icon-btn" tabindex="-1">i</button>
-                 <span class="info-tooltip-text" data-i18n="fontDesc">Choose display font style.</span>
-               </span>
-             </span>
-             <div class="desc" style="margin-top: 6px;">
-               <select id="font" class="select" style="width: 100%;">
-                 <option value="default" data-i18n="fontDefault">Default</option>
-                 <option value="roboto" data-i18n="fontRoboto">Roboto</option>
-                 <option value="poppins" data-i18n="fontPoppins">Poppins</option>
-                 <option value="merriweather" data-i18n="fontMerriweather">Merriweather</option>
-                 <option value="nunito" data-i18n="fontNunito">Nunito</option>
-                 <option value="gabarito" data-i18n="fontGabarito">Gabarito</option>
-                 <option value="playfair" data-i18n="fontPlayfair">Playfair</option>
-                 <option value="inter" data-i18n="fontInter">Inter</option>
-                 <option value="montserrat" data-i18n="fontMontserrat">Montserrat</option>
-                 <option value="noto-sans" data-i18n="fontNotoSans">Noto Sans</option>
-                 <option value="pixelify" data-i18n="fontPixelify">Pixelify</option>
-                 <option value="roboto-condensed" data-i18n="fontRobotoCondensed">Roboto Condensed</option>
-               </select>
-             </div>
-           </div>
-         </div>
-         <div class="row">
-           <div class="label-wrap">
-             <span class="label">
-               <span data-i18n="language">Language</span>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="grayscaleMode">Grayscale mode</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="grayscaleModeDesc">Converts Instagram interface to grayscale.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="grayscaleMode" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="squareShape">Square shape</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="squareShapeDesc">Makes feed images square shaped.</span><img class="info-tooltip-media" src="assets/images/foramto-quadrado.png" alt="Square format preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="squareShape" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="centerFeedLayout">Center feed layout</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="centerFeedLayoutDesc">Keeps the feed centered and pins the right sidebar.</span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="centerFeedLayout" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="showSidebarAvatarPreview">Show sidebar avatar preview</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text"><span data-i18n="showSidebarAvatarPreviewDesc">Shows a larger avatar tooltip when hovering sidebar suggestions.</span><img class="info-tooltip-media" src="assets/images/tooltip-avatar.png" alt="Avatar tooltip preview" /></span>
+                </span>
+              </span>
+            </div>
+            <label class="switch"><input id="showSidebarAvatarPreview" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="language">Language</span>
                <span class="info-icon-wrapper">
                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
                  <span class="info-tooltip-text" data-i18n="languageDesc">Popup/options display language.</span>
@@ -1110,29 +1213,44 @@
                  <option value="fr" data-i18n="languageFr">FR</option>
                  <option value="de" data-i18n="languageDe">DE</option>
                </select>
-             </div>
-           </div>
-         </div>
-       </div>
-     </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="label-wrap">
+              <span class="label">
+                <span data-i18n="improvePerformance">Improve performance</span>
+                <span class="info-icon-wrapper">
+                  <button type="button" class="info-icon-btn" tabindex="-1">i</button>
+                  <span class="info-tooltip-text" data-i18n="improvePerformanceDesc">Use safer request blocking by default and only apply aggressive mode outside Direct when messages overlay is hidden.</span>
+                </span>
+              </span>
+              <div class="desc" style="margin-top: 6px;">
+                <label class="switch" style="display: inline-flex; margin-right: 8px;">
+                  <input id="improvePerformance" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
      <!-- Footer -->
     <div class="footer">
-      <div class="footer-lang">
-        <select id="language">
-          <option value="auto" data-i18n="languageAuto">Auto</option>
-          <option value="en" data-i18n="languageEn">EN</option>
-          <option value="pt_BR" data-i18n="languagePtBr">PT-BR</option>
-          <option value="es" data-i18n="languageEs">ES</option>
-          <option value="fr" data-i18n="languageFr">FR</option>
-          <option value="de" data-i18n="languageDe">DE</option>
-        </select>
+      <div class="footer-left">
+        <div class="footer-version" id="footerVersion">v0.0.0</div>
+        <button class="settings-link" type="button" id="openOptionsFooter" title="Open extension settings">
+          <span>Settings</span>
+        </button>
       </div>
-      <div class="status" id="status"></div>
-      <a class="github-link" href="https://github.com/LucasHenriqueDiniz/instagram-enhancer" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-        <span>GitHub</span>
-      </a>
+      <div class="footer-right">
+        <div class="status" id="status"></div>
+        <a class="github-link" href="https://github.com/LucasHenriqueDiniz/instagram-enhancer" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
     </div>
 
     <script src="dist/popup/inline.js"></script>

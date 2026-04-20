@@ -29,16 +29,16 @@ async function render(): Promise<void> {
   const showMediaBarOnStories = document.getElementById("showMediaBarOnStories") as HTMLInputElement | null;
   const showMediaBarOnPosts = document.getElementById("showMediaBarOnPosts") as HTMLInputElement | null;
   const showFullscreenButton = document.getElementById("showFullscreenButton") as HTMLInputElement | null;
-  const rememberVideoVolume = document.getElementById("rememberVideoVolume") as HTMLInputElement | null;
-   const pauseVideoWhenLeaveWindow = document.getElementById("pauseVideoWhenLeaveWindow") as HTMLInputElement | null;
-   const hideSponsored = document.getElementById("hideSponsored") as HTMLInputElement | null;
-   const hideAds = document.getElementById("hideAds") as HTMLInputElement | null;
+   const rememberVideoVolume = document.getElementById("rememberVideoVolume") as HTMLInputElement | null;
+    const pauseVideoWhenLeaveWindow = document.getElementById("pauseVideoWhenLeaveWindow") as HTMLInputElement | null;
+    const enableAutoloop = document.getElementById("enableAutoloop") as HTMLInputElement | null;
+    const hideAds = document.getElementById("hideAds") as HTMLInputElement | null;
    const showProfileExportShortcut = document.getElementById("showProfileExportShortcut") as HTMLInputElement | null;
   const exportRiskConsent = document.getElementById("exportRiskConsent") as HTMLInputElement | null;
    const exportMinDelayMs = document.getElementById("exportMinDelayMs") as HTMLInputElement | null;
-   const exportDelaySlider = document.getElementById("exportDelaySlider") as HTMLInputElement | null;
+  const exportDelaySlider = document.getElementById("exportDelaySlider") as HTMLInputElement | null;
+  const exportDelayValue = document.getElementById("delayVal") as HTMLElement | null;
    const language = document.getElementById("language") as HTMLSelectElement | null;
-   const font = document.getElementById("font") as HTMLSelectElement | null;
    // Bem-estar
    const hideReels = document.getElementById("hideReels") as HTMLInputElement | null;
    const hideExplore = document.getElementById("hideExplore") as HTMLInputElement | null;
@@ -49,8 +49,13 @@ async function render(): Promise<void> {
      const hideNotes = document.getElementById("hideNotes") as HTMLInputElement | null;
      const hideThreadsButton = document.getElementById("hideThreadsButton") as HTMLInputElement | null;
       const grayscaleMode = document.getElementById("grayscaleMode") as HTMLInputElement | null;
-     const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
-     const hideFloatingRepost = document.getElementById("hideFloatingRepost") as HTMLInputElement | null;
+      const squareShape = document.getElementById("squareShape") as HTMLInputElement | null;
+      const centerFeedLayout = document.getElementById("centerFeedLayout") as HTMLInputElement | null;
+      const hideSidebarSuggestions = document.getElementById("hideSidebarSuggestions") as HTMLInputElement | null;
+      const hideMessagesOverlay = document.getElementById("hideMessagesOverlay") as HTMLInputElement | null;
+      const hideMetaMenuButton = document.getElementById("hideMetaMenuButton") as HTMLInputElement | null;
+      const showSidebarAvatarPreview = document.getElementById("showSidebarAvatarPreview") as HTMLInputElement | null;
+      const hideFloatingRepost = document.getElementById("hideFloatingRepost") as HTMLInputElement | null;
      const hideMessagesSeenStatus = document.getElementById("hideMessagesSeenStatus") as HTMLInputElement | null;
 
    if (enabled) enabled.checked = settings.enabled;
@@ -64,20 +69,22 @@ async function render(): Promise<void> {
    if (showMediaBarOnStories) showMediaBarOnStories.checked = settings.showMediaBarOnStories;
    if (showMediaBarOnPosts) showMediaBarOnPosts.checked = settings.showMediaBarOnPosts;
    if (showFullscreenButton) showFullscreenButton.checked = settings.showFullscreenButton;
-    if (rememberVideoVolume) rememberVideoVolume.checked = settings.rememberVideoVolume;
-    if (pauseVideoWhenLeaveWindow) pauseVideoWhenLeaveWindow.checked = settings.pauseVideoWhenLeaveWindow;
-    if (hideSponsored) hideSponsored.checked = settings.hideSponsored;
-    if (hideAds) hideAds.checked = settings.hideAds;
+     if (rememberVideoVolume) rememberVideoVolume.checked = settings.rememberVideoVolume;
+     if (pauseVideoWhenLeaveWindow) pauseVideoWhenLeaveWindow.checked = settings.pauseVideoWhenLeaveWindow;
+     if (enableAutoloop) enableAutoloop.checked = settings.enableAutoloop;
+      const adToggleValue = settings.hideAds;
+      if (hideAds) hideAds.checked = adToggleValue;
     if (showProfileExportShortcut) showProfileExportShortcut.checked = settings.showProfileExportShortcut;
    if (exportRiskConsent) exportRiskConsent.checked = settings.exportRiskConsent;
    if (exportMinDelayMs) exportMinDelayMs.value = String(settings.exportMinDelayMs);
    if (exportDelaySlider) exportDelaySlider.value = String(settings.exportMinDelayMs);
 
-   if (exportMinDelayMs && exportDelaySlider) {
-     const updateSliderFill = (value: number) => {
-       const pct = ((value - 1200) / (15000 - 1200)) * 100;
-       exportDelaySlider.style.setProperty("--val", `${pct}%`);
-     };
+  if (exportMinDelayMs && exportDelaySlider) {
+      const updateSliderFill = (value: number) => {
+        const pct = ((value - 1200) / (15000 - 1200)) * 100;
+        exportDelaySlider.style.setProperty("--val", `${pct}%`);
+        if (exportDelayValue) exportDelayValue.textContent = String(value);
+      };
      updateSliderFill(settings.exportMinDelayMs);
 
      exportDelaySlider.addEventListener("input", () => {
@@ -94,7 +101,6 @@ async function render(): Promise<void> {
    }
 
     if (language) language.value = settings.language;
-    if (font) font.value = settings.font;
 
     if (hideReels) hideReels.checked = settings.hideReels;
     if (hideExplore) hideExplore.checked = settings.hideExplore;
@@ -104,14 +110,21 @@ async function render(): Promise<void> {
     if (hideComments) hideComments.checked = settings.hideComments;
        if (hideNotes) hideNotes.checked = settings.hideNotes;
        if (hideThreadsButton) hideThreadsButton.checked = settings.hideThreadsButton;
-       if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
+      if (grayscaleMode) grayscaleMode.checked = settings.grayscaleMode;
      if (squareShape) squareShape.checked = settings.squareShape;
-     if (hideFloatingRepost) hideFloatingRepost.checked = settings.hideFloatingRepost;
+      if (centerFeedLayout) centerFeedLayout.checked = settings.centerFeedLayout;
+      if (hideSidebarSuggestions) hideSidebarSuggestions.checked = settings.hideSidebarSuggestions;
+      if (hideMessagesOverlay) hideMessagesOverlay.checked = settings.hideMessagesOverlay;
+      if (hideMetaMenuButton) hideMetaMenuButton.checked = settings.hideMetaMenuButton;
+      if (showSidebarAvatarPreview) showSidebarAvatarPreview.checked = settings.showSidebarAvatarPreview;
+      if (hideFloatingRepost) hideFloatingRepost.checked = settings.hideFloatingRepost;
      if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = settings.hideMessagesSeenStatus;
 
   const saveBtn = document.getElementById("save");
   saveBtn?.addEventListener("click", async () => {
-    await saveSettings({
+      const adToggleValue = Boolean(hideAds?.checked);
+
+      await saveSettings({
       enabled: Boolean(enabled?.checked),
       showDownloadButton: Boolean(showDownloadButton?.checked),
       showDownloadButtonForVideos: Boolean(showDownloadButtonForVideos?.checked),
@@ -124,9 +137,10 @@ async function render(): Promise<void> {
       showMediaBarOnPosts: Boolean(showMediaBarOnPosts?.checked),
       showFullscreenButton: Boolean(showFullscreenButton?.checked),
        rememberVideoVolume: Boolean(rememberVideoVolume?.checked),
-       pauseVideoWhenLeaveWindow: Boolean(pauseVideoWhenLeaveWindow?.checked),
-       hideSponsored: Boolean(hideSponsored?.checked),
-       hideAds: Boolean(hideAds?.checked),
+        pauseVideoWhenLeaveWindow: Boolean(pauseVideoWhenLeaveWindow?.checked),
+        enableAutoloop: Boolean(enableAutoloop?.checked),
+        hideSponsored: adToggleValue,
+       hideAds: adToggleValue,
        showProfileExportShortcut: Boolean(showProfileExportShortcut?.checked),
       exportRiskConsent: Boolean(exportRiskConsent?.checked),
        exportMinDelayMs: Math.max(1200, Math.min(15000, Number(exportMinDelayMs?.value || "1200") || 1200)),
@@ -142,11 +156,16 @@ async function render(): Promise<void> {
          hideThreadsButton: Boolean(hideThreadsButton?.checked),
           grayscaleMode: Boolean(grayscaleMode?.checked),
           squareShape: Boolean(squareShape?.checked),
+          centerFeedLayout: Boolean(centerFeedLayout?.checked),
+          hideSidebarSuggestions: Boolean(hideSidebarSuggestions?.checked),
+          hideMessagesOverlay: Boolean(hideMessagesOverlay?.checked),
+          hideMetaMenuButton: Boolean(hideMetaMenuButton?.checked),
+          showSidebarAvatarPreview: Boolean(showSidebarAvatarPreview?.checked),
           hideFloatingRepost: Boolean(hideFloatingRepost?.checked),
           hideMessagesSeenStatus: Boolean(hideMessagesSeenStatus?.checked),
-         font: (font?.value as string) || "default",
-         uiTheme: settings.uiTheme,
-      });
+          uiTheme: settings.uiTheme,
+          improvePerformance: settings.improvePerformance,
+       });
     const savedLang = (language?.value as typeof settings.language) || "auto";
     setStatus(t("settingsSaved", savedLang) + " ✓");
     setTimeout(() => {
@@ -170,13 +189,12 @@ async function render(): Promise<void> {
     if (showFullscreenButton) showFullscreenButton.checked = defaults.showFullscreenButton;
     if (rememberVideoVolume) rememberVideoVolume.checked = defaults.rememberVideoVolume;
     if (pauseVideoWhenLeaveWindow) pauseVideoWhenLeaveWindow.checked = defaults.pauseVideoWhenLeaveWindow;
-    if (hideSponsored) hideSponsored.checked = defaults.hideSponsored;
+    if (hideAds) hideAds.checked = defaults.hideAds;
     if (showProfileExportShortcut) showProfileExportShortcut.checked = defaults.showProfileExportShortcut;
     if (exportRiskConsent) exportRiskConsent.checked = defaults.exportRiskConsent;
      if (exportMinDelayMs) exportMinDelayMs.value = String(defaults.exportMinDelayMs);
      if (exportDelaySlider) exportDelaySlider.value = String(defaults.exportMinDelayMs);
      if (language) language.value = defaults.language;
-     if (font) font.value = defaults.font;
       if (hideReels) hideReels.checked = defaults.hideReels;
       if (hideExplore) hideExplore.checked = defaults.hideExplore;
       if (hideStories) hideStories.checked = defaults.hideStories;
@@ -185,9 +203,14 @@ async function render(): Promise<void> {
       if (hideComments) hideComments.checked = defaults.hideComments;
        if (hideNotes) hideNotes.checked = defaults.hideNotes;
        if (hideThreadsButton) hideThreadsButton.checked = defaults.hideThreadsButton;
-       if (grayscaleMode) grayscaleMode.checked = defaults.grayscaleMode;
-       if (squareShape) squareShape.checked = defaults.squareShape;
-       if (hideFloatingRepost) hideFloatingRepost.checked = defaults.hideFloatingRepost;
+        if (grayscaleMode) grayscaleMode.checked = defaults.grayscaleMode;
+        if (squareShape) squareShape.checked = defaults.squareShape;
+        if (centerFeedLayout) centerFeedLayout.checked = defaults.centerFeedLayout;
+        if (hideSidebarSuggestions) hideSidebarSuggestions.checked = defaults.hideSidebarSuggestions;
+        if (hideMessagesOverlay) hideMessagesOverlay.checked = defaults.hideMessagesOverlay;
+        if (hideMetaMenuButton) hideMetaMenuButton.checked = defaults.hideMetaMenuButton;
+        if (showSidebarAvatarPreview) showSidebarAvatarPreview.checked = defaults.showSidebarAvatarPreview;
+        if (hideFloatingRepost) hideFloatingRepost.checked = defaults.hideFloatingRepost;
        if (hideMessagesSeenStatus) hideMessagesSeenStatus.checked = defaults.hideMessagesSeenStatus;
      applyI18n(document, defaults.language);
     setStatus(t("defaultsRestored", defaults.language));

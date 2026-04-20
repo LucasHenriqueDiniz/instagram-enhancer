@@ -1,0 +1,9 @@
+@media only screen and (min-width: 1000px) {
+  main div:has(nav._ab8c) > div:has(a[href="/explore/people/"]) {
+    display: none !important;
+  }
+
+  main div:has(nav._ab8c) div:has(> a[href="/explore/people/"]) {
+    display: none !important;
+  }
+}

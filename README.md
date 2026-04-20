@@ -1,21 +1,77 @@
 # Instagram Enhancer
 
-Chrome extension (Manifest V3) to improve Instagram browsing with practical tweaks.
+Instagram Enhancer is a Manifest V3 browser extension that adds practical controls to Instagram while keeping features optional and user-driven.
 
-## Current Features
+## What this extension includes
 
-- Download button for post photos/videos and media in dialogs
-- Optional open-in-new-tab button next to download
-- Native video controls enabled on Instagram videos
-- Remembers last video volume/mute state
-- Option to hide sponsored posts
-- Popup and options page with configurable behavior
+### Download
+- Show download buttons for media
+- Enable per-type controls:
+  - Download for videos
+  - Download for images
+  - Download for stories
+- Optional "Open in new tab" media button
 
-## Target URL
+### Media controls
+- Enable enhanced video controls
+- Media control bar on:
+  - Feed
+  - Stories
+  - Post pages
+- Fullscreen button toggle
+- Remember video volume
+- Pause video when tab/window loses focus
+- Autoloop videos
 
-- `https://www.instagram.com/*`
+### Hide / distraction controls
+- Feed and navigation:
+  - Hide Reels
+  - Hide Explore
+  - Hide Stories
+  - Hide Stories sidebar
+  - Hide sidebar suggestions
+- Interface:
+  - Hide floating repost bubble
+  - Hide messages overlay
+  - Hide Threads button
+  - Hide Meta menu button
+  - Hide Notes
+- Social / privacy:
+  - Hide comments
+  - Hide vanity metrics (likes/comments counts)
+  - Hide message "seen" status
+- Ads:
+  - Hide ads
 
-## Quick Start
+### General UI customization
+- Force Instagram theme: Auto, Light, Dark
+- Grayscale mode
+- Square UI mode (focused on avatar/shape styling)
+- Center feed layout
+- Sidebar avatar preview tooltip
+- Popup/options language selection
+
+### Performance
+- Improve performance toggle with safe defaults for messages
+- Aggressive optimization is automatically enabled only when message overlay is hidden and no Direct page is open
+
+### Export tools (in popup)
+- Followers/following export
+- Comments export
+- Export risk consent and pacing controls
+- CSV/JSON export actions
+
+### Options page extras
+- Changelog tab
+- Donate tab (support link)
+- Direct GitHub link
+
+## Requirements
+
+- Node.js 18+
+- Chromium-based browser (Chrome, Edge, Brave)
+
+## Local setup
 
 ```bash
 npm install
@@ -23,21 +79,27 @@ npm run typecheck
 npm run build
 ```
 
-Then load the extension from the repository root in `chrome://extensions` with Developer mode enabled.
+Load unpacked extension in `chrome://extensions` using the repository root.
 
-## Commands
+## Scripts
 
-- `npm run build` -> bundles scripts to `dist/`
-- `npm run prepare:local` -> creates `load-unpacked/` ready for Chrome local load
-- `npm run package:zip` -> creates release zip files
+- `npm run typecheck`: TypeScript validation
+- `npm run build`: builds extension bundles into `dist/` and generates `CHANGE_LOG.html` from `CHANGE_LOG.md`
+- `npm run prepare:local`: creates `load-unpacked/` for quick local loading
+- `npm run package:zip`: generates release zip artifacts
 
-## Project Structure
+## Permissions notes
+
+- `declarativeNetRequest`: used only by DEV network profiles to block selected low-value/realtime requests for performance experiments.
+
+## Project structure
 
 - `manifest.json`
 - `popup.html`
 - `options.html`
-- `src/content/main.ts`
+- `CHANGE_LOG.md`
 - `src/background/service-worker.ts`
+- `src/content/main.ts`
 - `src/popup/popup.ts`
 - `src/options/options.ts`
-- `src/lib/*`
+- `src/lib/`

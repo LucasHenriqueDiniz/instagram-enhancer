@@ -1,0 +1,51 @@
+# Changelog
+
+## 1.0.0
+
+- Initial public release of Instagram Enhancer (Manifest V3)
+- Added popup feature tabs: Download, Media, Hide, Export, General
+- Added download controls:
+  - Download button toggle
+  - Download per media type (videos, images, stories)
+  - Open-in-new-tab media button
+- Added media controls:
+  - Enhanced video controls
+  - Media bar on feed, stories, and post pages
+  - Fullscreen button toggle
+  - Remember volume
+  - Pause when leaving window
+  - Video autoloop
+- Added hide controls:
+  - Hide Reels / Explore / Stories / Stories sidebar
+  - Hide sidebar suggestions
+  - Hide floating repost bubble
+  - Hide messages overlay
+  - Hide Threads button
+  - Hide Meta menu button
+  - Hide Notes
+  - Hide comments
+  - Hide vanity metrics
+  - Hide ads
+  - Hide message seen status
+- Added general customization:
+  - Instagram theme override (auto/light/dark)
+  - Grayscale mode
+  - Square UI mode
+  - Center feed layout
+  - Sidebar avatar preview
+  - Font selector
+  - Language selector
+- Added export tooling in popup:
+  - Followers/following export
+  - Comments export
+  - Export risk consent and delay controls
+  - CSV/JSON export actions
+- Updated options page:
+  - Removed Export menu from options navigation
+  - Added Changelog tab
+  - Added Donate tab with support link
+  - Added direct GitHub navigation link
+- Added build-time changelog generation:
+  - `npm run build` now generates `CHANGE_LOG.html` from `CHANGE_LOG.md`
+- Improved settings/open-options flow in popup footer
+- Updated tooltip previews with current image assets
