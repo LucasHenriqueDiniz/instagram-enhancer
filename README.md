@@ -1,77 +1,61 @@
 # Instagram Enhancer
 
-Instagram Enhancer is a Manifest V3 browser extension that adds practical controls to Instagram while keeping features optional and user-driven.
+Instagram Enhancer is a Manifest V3 extension for Chromium browsers that adds optional quality-of-life controls to Instagram, with a focus on safe defaults and user control.
 
-## What this extension includes
+## Highlights
 
-### Download
-- Show download buttons for media
-- Enable per-type controls:
-  - Download for videos
-  - Download for images
-  - Download for stories
-- Optional "Open in new tab" media button
+- Download media buttons (videos, images, stories)
+- Enhanced video controls and media bar toggles
+- Privacy and distraction controls (comments, notes, Reels/Explore, message overlay, and more)
+- UI customization (theme forcing, grayscale, square style, centered feed layout)
+- Built-in export tools for followers/following and comments
+- **Improve performance** mode with message-safe behavior
 
-### Media controls
-- Enable enhanced video controls
-- Media control bar on:
-  - Feed
-  - Stories
-  - Post pages
-- Fullscreen button toggle
-- Remember video volume
-- Pause video when tab/window loses focus
-- Autoloop videos
+## Feature Overview
 
-### Hide / distraction controls
-- Feed and navigation:
-  - Hide Reels
-  - Hide Explore
-  - Hide Stories
-  - Hide Stories sidebar
-  - Hide sidebar suggestions
-- Interface:
-  - Hide floating repost bubble
-  - Hide messages overlay
-  - Hide Threads button
-  - Hide Meta menu button
-  - Hide Notes
-- Social / privacy:
-  - Hide comments
-  - Hide vanity metrics (likes/comments counts)
-  - Hide message "seen" status
-- Ads:
-  - Hide ads
+### Download & Media
 
-### General UI customization
-- Force Instagram theme: Auto, Light, Dark
+- Download buttons for posts and stories
+- Optional "Open in new tab" button
+- Video controls with per-surface media bar toggles (feed, stories, posts)
+- Volume memory, pause-on-blur, and autoloop
+
+### Privacy & Distraction Controls
+
+- Hide ads/sponsored content
+- Hide comments, notes, vanity metrics, and seen status
+- Hide Reels/Explore/Stories entries and sidebar sections
+- Hide Meta menu entry and floating repost bubble
+
+### Appearance
+
+- Force Instagram theme (`auto`, `light`, `dark`)
 - Grayscale mode
-- Square UI mode (focused on avatar/shape styling)
-- Center feed layout
+- Square visual style
+- Centered feed layout
 - Sidebar avatar preview tooltip
-- Popup/options language selection
 
-### Performance
-- Improve performance toggle with safe defaults for messages
-- Aggressive optimization is automatically enabled only when message overlay is hidden and no Direct page is open
+### Performance Mode
 
-### Export tools (in popup)
-- Followers/following export
-- Comments export
-- Export risk consent and pacing controls
-- CSV/JSON export actions
+- Single toggle: **Improve performance**
+- Uses safe behavior by default
+- Only applies aggressive request blocking when:
+  - message overlay is hidden, and
+  - no Direct page is open
 
-### Options page extras
-- Changelog tab
-- Donate tab (support link)
-- Direct GitHub link
+### Export Tools
+
+- Export followers/following
+- Export comments
+- Risk-consent and pacing controls
+- CSV/JSON output actions
 
 ## Requirements
 
 - Node.js 18+
 - Chromium-based browser (Chrome, Edge, Brave)
 
-## Local setup
+## Local Development
 
 ```bash
 npm install
@@ -79,20 +63,20 @@ npm run typecheck
 npm run build
 ```
 
-Load unpacked extension in `chrome://extensions` using the repository root.
+Then load the extension in `chrome://extensions` using **Load unpacked** and select the repository root.
 
-## Scripts
+## Available Scripts
 
-- `npm run typecheck`: TypeScript validation
-- `npm run build`: builds extension bundles into `dist/` and generates `CHANGE_LOG.html` from `CHANGE_LOG.md`
-- `npm run prepare:local`: creates `load-unpacked/` for quick local loading
-- `npm run package:zip`: generates release zip artifacts
+- `npm run typecheck` - Run TypeScript checks
+- `npm run build` - Build extension bundles into `dist/` and generate `CHANGE_LOG.html`
+- `npm run prepare:local` - Create a `load-unpacked/` folder for quick local loading
+- `npm run package:zip` - Generate release zip artifacts
 
-## Permissions notes
+## Permission Note
 
-- `declarativeNetRequest`: used only by DEV network profiles to block selected low-value/realtime requests for performance experiments.
+- `declarativeNetRequest` is used by **Improve performance** mode to apply request filtering rules with message-safe defaults.
 
-## Project structure
+## Project Structure
 
 - `manifest.json`
 - `popup.html`

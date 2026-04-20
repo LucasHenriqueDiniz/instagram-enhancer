@@ -39,6 +39,7 @@ async function render(): Promise<void> {
   const exportDelaySlider = document.getElementById("exportDelaySlider") as HTMLInputElement | null;
   const exportDelayValue = document.getElementById("delayVal") as HTMLElement | null;
    const language = document.getElementById("language") as HTMLSelectElement | null;
+   const improvePerformance = document.getElementById("improvePerformance") as HTMLInputElement | null;
    // Bem-estar
    const hideReels = document.getElementById("hideReels") as HTMLInputElement | null;
    const hideExplore = document.getElementById("hideExplore") as HTMLInputElement | null;
@@ -101,6 +102,7 @@ async function render(): Promise<void> {
    }
 
     if (language) language.value = settings.language;
+    if (improvePerformance) improvePerformance.checked = settings.improvePerformance;
 
     if (hideReels) hideReels.checked = settings.hideReels;
     if (hideExplore) hideExplore.checked = settings.hideExplore;
@@ -144,8 +146,9 @@ async function render(): Promise<void> {
        showProfileExportShortcut: Boolean(showProfileExportShortcut?.checked),
       exportRiskConsent: Boolean(exportRiskConsent?.checked),
        exportMinDelayMs: Math.max(1200, Math.min(15000, Number(exportMinDelayMs?.value || "1200") || 1200)),
-       language: (language?.value as typeof settings.language) || "auto",
-        // Bem-estar
+        language: (language?.value as typeof settings.language) || "auto",
+        improvePerformance: Boolean(improvePerformance?.checked),
+         // Bem-estar
         hideReels: Boolean(hideReels?.checked),
         hideExplore: Boolean(hideExplore?.checked),
         hideStories: Boolean(hideStories?.checked),
@@ -164,7 +167,6 @@ async function render(): Promise<void> {
           hideFloatingRepost: Boolean(hideFloatingRepost?.checked),
           hideMessagesSeenStatus: Boolean(hideMessagesSeenStatus?.checked),
           uiTheme: settings.uiTheme,
-          improvePerformance: settings.improvePerformance,
        });
     const savedLang = (language?.value as typeof settings.language) || "auto";
     setStatus(t("settingsSaved", savedLang) + " ✓");
@@ -195,6 +197,7 @@ async function render(): Promise<void> {
      if (exportMinDelayMs) exportMinDelayMs.value = String(defaults.exportMinDelayMs);
      if (exportDelaySlider) exportDelaySlider.value = String(defaults.exportMinDelayMs);
      if (language) language.value = defaults.language;
+      if (improvePerformance) improvePerformance.checked = defaults.improvePerformance;
       if (hideReels) hideReels.checked = defaults.hideReels;
       if (hideExplore) hideExplore.checked = defaults.hideExplore;
       if (hideStories) hideStories.checked = defaults.hideStories;
