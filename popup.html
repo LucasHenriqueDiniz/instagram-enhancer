@@ -108,17 +108,44 @@
              position: relative;
              z-index: 1;
            }
-       .tab-btn {
-         padding: 10px 4px 9px;
-         font-size: 11.5px;
-         flex-direction: column;
-         gap: 3px;
-         border-bottom: 2px solid transparent;
-       }
-       .tab-btn.active {
-         color: var(--accent);
-         border-bottom-color: var(--accent);
-       }
+.tab-btn {
+          padding: 10px 4px 9px;
+          font-size: 11.5px;
+          flex-direction: column;
+          gap: 3px;
+          border-bottom: 2px solid transparent;
+          color: var(--muted);
+          background: transparent;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+        }
+        .tab-btn svg {
+          width: 18px;
+          height: 18px;
+          opacity: 0.5;
+          transition: all 0.2s ease;
+        }
+        .tab-btn span {
+          font-weight: 500;
+        }
+        .tab-btn:hover {
+          color: var(--text);
+        }
+        .tab-btn:hover svg {
+          opacity: 0.8;
+        }
+        .tab-btn.active {
+          color: var(--accent);
+          border-bottom-color: var(--accent);
+        }
+        .tab-btn.active svg {
+          opacity: 1;
+          filter: drop-shadow(0 0 4px var(--accent-soft));
+        }
+        .tab-btn.active span {
+          font-weight: 600;
+        }
 
 
            /* ── Panel ── */
@@ -556,86 +583,97 @@
         /* ── Info Icons ── */
        .info-icon-wrapper {
          position: relative;
-         display: inline-block;
-         margin-left: 6px;
+         display: inline-flex;
+         margin-left: 7px;
          vertical-align: middle;
        }
-       .info-icon-btn {
-         display: inline-flex;
-         align-items: center;
-         justify-content: center;
-         width: 16px;
-         height: 16px;
-         border-radius: 50%;
-         border: 1.5px solid var(--muted);
-         color: var(--muted);
-         font-size: 11px;
-         font-weight: 600;
-         cursor: help;
-         background: transparent;
-         padding: 0;
-         margin: 0;
-         transition: all 0.15s;
-       }
-       .info-icon-btn:hover {
-         border-color: var(--accent);
-         color: var(--accent);
-       }
+.info-icon-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 18px;
+          height: 18px;
+          border-radius: 999px;
+          border: 1px solid var(--accent-border);
+          color: var(--accent);
+          font-size: 10px;
+          font-weight: 700;
+          cursor: help;
+          background: linear-gradient(180deg, var(--accent-soft) 0%, #fff 100%);
+          padding: 0;
+          margin: 0;
+          box-shadow: 0 1px 3px rgba(28, 20, 14, 0.12);
+          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .info-icon-btn:hover {
+          transform: translateY(-1px) scale(1.05);
+          border-color: var(--accent);
+          box-shadow: 0 4px 12px rgba(212, 82, 30, 0.3), 0 2px 6px rgba(212, 82, 30, 0.15);
+          background: linear-gradient(180deg, #fff 0%, var(--accent-soft) 100%);
+        }
+        .info-icon-btn:active {
+          transform: translateY(0) scale(0.95);
+        }
         .info-tooltip-text {
           display: none !important;
         }
 
-        .floating-info-tooltip {
-          position: fixed;
-          top: 0;
-          left: 0;
-          transform: none;
-          background: var(--text);
-          color: var(--card);
-          padding: 10px 12px;
-         border-radius: 6px;
-         font-size: 12px;
-         line-height: 1.4;
-         white-space: normal;
+.floating-info-tooltip {
+           position: fixed;
+           top: 0;
+           left: 0;
+           transform: translateY(8px);
+           background: linear-gradient(145deg, rgba(35, 32, 29, 0.97) 0%, rgba(20, 18, 16, 0.97) 100%);
+           color: #fff9f3;
+           padding: 14px 15px 13px;
+          border-radius: 14px;
+          font-size: 12.5px;
+          line-height: 1.5;
+          white-space: normal;
           min-width: 0;
-          max-width: min(300px, calc(100vw - 20px));
+          max-width: min(340px, calc(100vw - 24px));
           max-height: none;
           overflow: hidden;
           opacity: 0;
           pointer-events: none;
-          transition: opacity 0.2s;
+          transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
           z-index: 2147483647;
           visibility: hidden;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+          backdrop-filter: blur(12px) saturate(180%);
         }
         .info-tooltip-media {
           display: block;
           width: 100%;
-          max-width: 280px;
-          max-height: 180px;
-          border-radius: 6px;
-          margin-top: 8px;
-          border: 1px solid rgba(255, 255, 255, 0.2);
+          max-width: 296px;
+          max-height: 200px;
+          border-radius: 10px;
+          margin-top: 10px;
+          border: 1px solid rgba(255, 255, 255, 0.18);
           object-fit: contain;
+          background: rgba(255, 255, 255, 0.06);
+          box-shadow: 0 2px 8px rgba(0,0,0,0.2);
         }
-       .floating-info-tooltip.show {
-          opacity: 1;
-          visibility: visible;
+.floating-info-tooltip.show {
+           opacity: 1;
+           visibility: visible;
+           transform: translateY(0);
         }
-        .floating-info-tooltip::after {
-          content: "";
-          position: absolute;
-          top: 100%;
-          left: 50%;
-          transform: translateX(-50%);
-          border: 6px solid transparent;
-          border-top-color: var(--text);
+.floating-info-tooltip::after {
+           content: "";
+           position: absolute;
+           top: 100%;
+           left: 50%;
+           transform: translateX(-50%);
+           border: 7px solid transparent;
+           border-top-color: rgba(20, 18, 16, 0.97);
         }
         .floating-info-tooltip[data-placement="bottom"]::after {
           top: auto;
           bottom: 100%;
           border-top-color: transparent;
-          border-bottom-color: var(--text);
+          border-bottom-color: rgba(35, 32, 29, 0.97);
         }
      </style>
      <link rel="stylesheet" href="../src/styles/tabs.css" />
