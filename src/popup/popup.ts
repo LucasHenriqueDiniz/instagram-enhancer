@@ -1,4 +1,4 @@
-import { applyI18n, t } from "../lib/i18n";
+import { applyI18n, initI18n, t } from "../lib/i18n";
 import { getSettings, patchSettings } from "../lib/storage";
 import type { CommentData, CommentsExportState, ExportMode, ExportStatus, Message, Settings } from "../lib/types";
 import { setupTabSystem } from "../lib/tabs";
@@ -551,6 +551,7 @@ async function render(): Promise<void> {
   });
 
   const settings = await getSettings();
+  await initI18n(settings.language);
   applyI18n(document, settings.language);
 
   const showDownloadButton = document.getElementById("showDownloadButton") as HTMLInputElement | null;

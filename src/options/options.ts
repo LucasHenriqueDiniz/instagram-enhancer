@@ -1,4 +1,4 @@
-import { applyI18n, t } from "../lib/i18n";
+import { applyI18n, initI18n, t } from "../lib/i18n";
 import { getSettings, resetSettings, saveSettings } from "../lib/storage";
 import type { Settings } from "../lib/types";
 import { setupTabSystem } from "../lib/tabs";
@@ -16,6 +16,7 @@ async function render(): Promise<void> {
   });
 
   const settings = await getSettings();
+  await initI18n(settings.language);
   applyI18n(document, settings.language);
 
   const enabled = document.getElementById("enabled") as HTMLInputElement | null;

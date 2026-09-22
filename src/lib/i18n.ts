@@ -414,6 +414,37 @@ const STRINGS: Record<Exclude<UiLanguage, "auto">, Messages> = {
   de: EN
 };
 
+const localeFileCache: Partial<Record<Exclude<UiLanguage, "auto">, Messages>> = {};
+
+function normalizeLocaleFile(payload: unknown): Messages {
+  if (!payload || typeof payload !== "object") return {};
+  const out: Messages = {};
+  for (const [key, value] of Object.entries(payload as Record<string, unknown>)) {
+    if (!value || typeof value !== "object") continue;
+    const message = (value as Record<string, unknown>).message;
+    if (typeof message === "string") {
+      out[key] = message;
+    }
+  }
+  return out;
+}
+
+async function loadLocaleFile(language: Exclude<UiLanguage, "auto">): Promise<void> {
+  if (localeFileCache[language]) return;
+  try {
+    const url = chrome.runtime.getURL(`_locales/${language}/messages.json`);
+    const response = await fetch(url);
+    if (!response.ok) {
+      localeFileCache[language] = {};
+      return;
+    }
+    const data = await response.json();
+    localeFileCache[language] = normalizeLocaleFile(data);
+  } catch {
+    localeFileCache[language] = {};
+  }
+}
+
 function resolveLanguage(language: UiLanguage): Exclude<UiLanguage, "auto"> {
   if (language !== "auto") return language;
   const extensionUiLanguage = (() => {
@@ -442,7 +473,12 @@ function resolveLanguage(language: UiLanguage): Exclude<UiLanguage, "auto"> {
 
 export function t(key: string, language: UiLanguage = "auto"): string {
   const lang = resolveLanguage(language);
-  return STRINGS[lang][key] || EN[key] || key;
+  return localeFileCache[lang]?.[key] || STRINGS[lang][key] || EN[key] || key;
+}
+
+export async function initI18n(language: UiLanguage = "auto"): Promise<void> {
+  const lang = resolveLanguage(language);
+  await Promise.all([loadLocaleFile("en"), loadLocaleFile(lang)]);
 }
 
 export function applyI18n(root: ParentNode = document, language: UiLanguage = "auto"): void {

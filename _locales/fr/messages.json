@@ -1,5 +1,587 @@
 {
-  "extName": { "message": "Instagram Enhancer" },
-  "extDescription": { "message": "Ajoute un bouton de telechargement, des controles video, la memoire du volume et le masquage optionnel des posts sponsorises sur Instagram." },
-  "actionTitle": { "message": "Instagram Enhancer" }
+  "extName": {
+    "message": "Instagram Enhancer"
+  },
+  "extDescription": {
+    "message": "Adds Telecharger boutons, video controls, volume memory, and optional sponsored publication hiding on Instagram."
+  },
+  "actionTitle": {
+    "message": "Instagram Enhancer"
+  },
+  "popupTitle": {
+    "message": "Instagram Enhancer"
+  },
+  "optionsTitle": {
+    "message": "Instagram Enhancer - Parametres"
+  },
+  "optionsHeader": {
+    "message": "Instagram Enhancer Parametres"
+  },
+  "optionsBrandSub": {
+    "message": "Parametres"
+  },
+  "optionsNavFeatures": {
+    "message": "Fonctionnalites"
+  },
+  "optionsTabChangelog": {
+    "message": "Historique"
+  },
+  "optionsTabDonate": {
+    "message": "Faire un don"
+  },
+  "optionsGithub": {
+    "message": "GitHub"
+  },
+  "optionsPanelDownloadDesc": {
+    "message": "Configure Telecharger boutons for Instagram Media."
+  },
+  "optionsSectionMediaButtons": {
+    "message": "Media boutons"
+  },
+  "optionsSectionPerMediaType": {
+    "message": "Per Media type"
+  },
+  "optionsPanelMediaDesc": {
+    "message": "Personnalisez le comportement de lecture video et les barres de controle."
+  },
+  "optionsSectionVideoControls": {
+    "message": "video controls"
+  },
+  "optionsSectionMediaBarScopes": {
+    "message": "Where to Afficher Media bar"
+  },
+  "optionsPanelHideDesc": {
+    "message": "Masquer specific Instagram sections and distractions."
+  },
+  "optionsPanelGeneralDesc": {
+    "message": "Core extension Parametres and display preferences."
+  },
+  "optionsSectionCore": {
+    "message": "Principal"
+  },
+  "optionsSectionDisplay": {
+    "message": "Affichage"
+  },
+  "optionsDonateTitle": {
+    "message": "Soutien"
+  },
+  "optionsDonateDesc": {
+    "message": "If this extension helps you, you can Support the project."
+  },
+  "optionsDonateHeadline": {
+    "message": "Gardez Instagram Enhancer en vie"
+  },
+  "optionsDonateText": {
+    "message": "Your Support directly funds fixes, updates, and new Fonctionnalites."
+  },
+  "enabled": {
+    "message": "Activer l'extension"
+  },
+  "enabledDesc": {
+    "message": "Interrupteur principal pour toutes les ameliorations."
+  },
+  "showDownloadButton": {
+    "message": "Afficher Media boutons"
+  },
+  "showDownloadButtonDesc": {
+    "message": "Adds a Telecharger bouton to Instagram photos and videos."
+  },
+  "showDownloadButtonForVideos": {
+    "message": "Afficher Telecharger for videos"
+  },
+  "showDownloadButtonForVideosDesc": {
+    "message": "Keeps Telecharger bouton visible only on video Media."
+  },
+  "showDownloadButtonForImages": {
+    "message": "Afficher Telecharger for images"
+  },
+  "showDownloadButtonForImagesDesc": {
+    "message": "Keeps Telecharger bouton visible only on image Media."
+  },
+  "showDownloadButtonForStories": {
+    "message": "Afficher Telecharger for stories"
+  },
+  "showDownloadButtonForStoriesDesc": {
+    "message": "Shows Telecharger bouton on story viewer."
+  },
+  "showOpenButton": {
+    "message": "Afficher open bouton"
+  },
+  "showOpenButtonDesc": {
+    "message": "Adds an extra bouton to open Media in a new onglet."
+  },
+  "enableVideoControls": {
+    "message": "Activer les controles video"
+  },
+  "enableVideoControlsDesc": {
+    "message": "Shows custom play/seek/plein ecran bar."
+  },
+  "showMediaBarOnFeed": {
+    "message": "Afficher Media bar on fil"
+  },
+  "showMediaBarOnStories": {
+    "message": "Afficher Media bar on stories"
+  },
+  "showMediaBarOnPosts": {
+    "message": "Afficher Media bar on publication pages"
+  },
+  "showFullscreenButton": {
+    "message": "Afficher plein ecran bouton"
+  },
+  "showFullscreenButtonDesc": {
+    "message": "Afficher or Masquer the plein ecran action in Media controls."
+  },
+  "rememberVideoVolume": {
+    "message": "Memoriser video volume"
+  },
+  "rememberVideoVolumeDesc": {
+    "message": "Garde le meme niveau de volume entre les videos."
+  },
+  "pauseVideoWhenLeaveWindow": {
+    "message": "Mettre en pause when leaving fenetre"
+  },
+  "pauseVideoWhenLeaveWindowDesc": {
+    "message": "Mettre en pause actif video when browser onglet/fenetre loses focus."
+  },
+  "enableAutoloop": {
+    "message": "Activer la boucle auto"
+  },
+  "enableAutoloopDesc": {
+    "message": "videos will automatically restart when they finish playing."
+  },
+  "hideSponsored": {
+    "message": "Masquer sponsored publications"
+  },
+  "hideSponsoredDesc": {
+    "message": "Hides fil publications marked as sponsored."
+  },
+  "hideAds": {
+    "message": "Masquer Publicites"
+  },
+  "hideAdsDesc": {
+    "message": "Hides advertisement publications from fil with smooth animation."
+  },
+  "showProfileExportShortcut": {
+    "message": "Afficher profile Exporter shortcut"
+  },
+  "showProfileExportShortcutDesc": {
+    "message": "Adds an Exporter Info action on profile pages to prefill the exporter."
+  },
+  "exportRiskConsent": {
+    "message": "Exporter risk consent"
+  },
+  "exportRiskConsentDesc": {
+    "message": "Je comprends qu'un scraping agressif peut declencher des blocages temporaires ou des restrictions de compte."
+  },
+  "exportMinDelay": {
+    "message": "Delai minimum (ms)"
+  },
+  "exportMinDelayDesc": {
+    "message": "Des valeurs faibles augmentent le risque de blocage. Gardez au-dessus de 1200ms."
+  },
+  "downloadButtonTheme": {
+    "message": "bouton theme"
+  },
+  "downloadButtonLayout": {
+    "message": "bouton mise en page"
+  },
+  "themeAuto": {
+    "message": "Automatique"
+  },
+  "themeLight": {
+    "message": "clair"
+  },
+  "themeDark": {
+    "message": "sombre"
+  },
+  "layoutIcon": {
+    "message": "Icone seulement"
+  },
+  "layoutText": {
+    "message": "Icone + texte"
+  },
+  "language": {
+    "message": "Langue"
+  },
+  "languageDesc": {
+    "message": "Popup/options display Langue."
+  },
+  "languageAuto": {
+    "message": "Auto (navigateur)"
+  },
+  "languageEn": {
+    "message": "Anglais"
+  },
+  "languagePtBr": {
+    "message": "Portugais (BR)"
+  },
+  "languageEs": {
+    "message": "Espagnol"
+  },
+  "languageFr": {
+    "message": "Francais"
+  },
+  "languageDe": {
+    "message": "Allemand"
+  },
+  "improvePerformance": {
+    "message": "Ameliorer les performances"
+  },
+  "improvePerformanceDesc": {
+    "message": "Equilibre les performances et la fiabilite des messages. Utilise le mode sur par defaut et active le mode agressif seulement quand l'overlay des messages est masque et qu'aucune page Direct n'est ouverte."
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "restoreDefaults": {
+    "message": "Restaurer les valeurs"
+  },
+  "settingsSaved": {
+    "message": "Parametres saved."
+  },
+  "defaultsRestored": {
+    "message": "Parametres restaurés."
+  },
+  "tabHome": {
+    "message": "Accueil"
+  },
+  "tabDownload": {
+    "message": "Telecharger"
+  },
+  "tabMedia": {
+    "message": "Medias"
+  },
+  "tabGeneral": {
+    "message": "Principal"
+  },
+  "tabExport": {
+    "message": "Exporter"
+  },
+  "tabComments": {
+    "message": "Commentaires"
+  },
+  "tabBemEstar": {
+    "message": "Bien-etre"
+  },
+  "tabHide": {
+    "message": "Masquer"
+  },
+  "hideFeedNavSection": {
+    "message": "fil & Navigation"
+  },
+  "hideUiSection": {
+    "message": "Interface et distractions"
+  },
+  "hideSocialSection": {
+    "message": "Reseau social"
+  },
+  "hideAdsSection": {
+    "message": "Publicites"
+  },
+  "hidePrivacySection": {
+    "message": "Confidentialite"
+  },
+  "extensionActive": {
+    "message": "Extension actif"
+  },
+  "openFullSettings": {
+    "message": "Open full Parametres â"
+  },
+  "openFullSettingsLink": {
+    "message": "Full Parametres â"
+  },
+  "homeDownloadLabel": {
+    "message": "Telecharger"
+  },
+  "homeMediaLabel": {
+    "message": "Medias"
+  },
+  "homeExportLabel": {
+    "message": "Exporter"
+  },
+  "homePrivacyLabel": {
+    "message": "Confidentialite"
+  },
+  "exportTarget": {
+    "message": "Profil"
+  },
+  "exportTargetDesc": {
+    "message": "Utilisez @nom_utilisateur ou l'URL complete du profil Instagram."
+  },
+  "exportMode": {
+    "message": "Mode"
+  },
+  "exportFollowers": {
+    "message": "abonnes"
+  },
+  "exportFollowing": {
+    "message": "abonnements"
+  },
+  "exportDelay": {
+    "message": "Delai (ms)"
+  },
+  "exportDelayDesc": {
+    "message": "Higher delay reduces Instagram rate-limit erreurs."
+  },
+  "exportStart": {
+    "message": "Demarrer"
+  },
+  "exportPause": {
+    "message": "Mettre en pause"
+  },
+  "exportContinue": {
+    "message": "Continuer"
+  },
+  "exportReset": {
+    "message": "Reinitialiser"
+  },
+  "exportCsv": {
+    "message": "Telecharger CSV"
+  },
+  "exportSummary": {
+    "message": "Exportateur:"
+  },
+  "exportCollected": {
+    "message": "Collectes:"
+  },
+  "exportErrors": {
+    "message": "erreurs:"
+  },
+  "exportStatusIdle": {
+    "message": "Inactif"
+  },
+  "exportStatusRunning": {
+    "message": "En cours"
+  },
+  "exportStatusPaused": {
+    "message": "En pause"
+  },
+  "exportStatusFinished": {
+    "message": "Termine"
+  },
+  "exportNeedsInstagram": {
+    "message": "Open an Instagram onglet to use exporter."
+  },
+  "exportWarningTitle": {
+    "message": "â ï¸ Open an Instagram onglet"
+  },
+  "exportWarningDesc": {
+    "message": "to use Exporter Fonctionnalites"
+  },
+  "exportStartFailed": {
+    "message": "Could not start Exporter."
+  },
+  "exportContinueFailed": {
+    "message": "Could not continue Exporter."
+  },
+  "exportCsvFailed": {
+    "message": "Could not Exporter CSV."
+  },
+  "exportCsvReady": {
+    "message": "CSV Telecharger started."
+  },
+  "exportConsentRequired": {
+    "message": "Accept the Exporter risk consent before starting."
+  },
+  "exportLowDelayWarning": {
+    "message": "Un delai faible augmente le risque de blocage. A utiliser avec prudence."
+  },
+  "exportStarted": {
+    "message": "Export demarre."
+  },
+  "commentExportPostUrl": {
+    "message": "Instagram publication URL"
+  },
+  "commentExportPostUrlDesc": {
+    "message": "Collez un lien comme: https://www.instagram.com/p/DW82nb6EaAq/"
+  },
+  "commentExportLoadingComments": {
+    "message": "Loading Commentaires..."
+  },
+  "commentExportNoComments": {
+    "message": "No Commentaires found for this publication."
+  },
+  "commentExportErrorFetching": {
+    "message": "Erreur fetching Commentaires."
+  },
+  "commentExportExportComments": {
+    "message": "Exporter Commentaires"
+  },
+  "commentExportLoadMore": {
+    "message": "Charger plus"
+  },
+  "commentExportDownloadJson": {
+    "message": "Telecharger JSON"
+  },
+  "commentExportDownloadCsv": {
+    "message": "Telecharger CSV"
+  },
+  "commentExportCopied": {
+    "message": "Copie dans le presse-papiers !"
+  },
+  "commentExportErrorParsing": {
+    "message": "URL Instagram invalide. Use: instagram.com/p/POST_ID/"
+  },
+  "hideReels": {
+    "message": "Masquer Reels bouton"
+  },
+  "hideReelsDesc": {
+    "message": "Hides the Reels onglet and fil reels."
+  },
+  "hideStories": {
+    "message": "Masquer stories"
+  },
+  "hideStoriesDesc": {
+    "message": "Hides stories on the main fil."
+  },
+  "hideStoriesMainPage": {
+    "message": "Masquer stories sidebar"
+  },
+  "hideStoriesMainPageDesc": {
+    "message": "Masque la section des stories sur la page principale."
+  },
+  "hideExplore": {
+    "message": "Masquer Explore"
+  },
+  "hideExploreDesc": {
+    "message": "Hides the Explore onglet."
+  },
+  "hideVanityMetrics": {
+    "message": "Masquer vanity metrics"
+  },
+  "hideVanityMetricsDesc": {
+    "message": "Masque le nombre de likes et de commentaires."
+  },
+  "hideComments": {
+    "message": "Masquer Commentaires"
+  },
+  "hideCommentsDesc": {
+    "message": "Hides the Commentaires section."
+  },
+  "commentsHiddenStatus": {
+    "message": "Commentaires hidden"
+  },
+  "commentsVisibleStatus": {
+    "message": "Commentaires visible"
+  },
+  "commentsShowButton": {
+    "message": "Afficher Commentaires"
+  },
+  "commentsHideButton": {
+    "message": "Masquer Commentaires"
+  },
+  "hideNotes": {
+    "message": "Masquer notes"
+  },
+  "hideNotesDesc": {
+    "message": "Masque les notes et le statut d'activite."
+  },
+  "hideThreadsButton": {
+    "message": "Masquer Threads bouton"
+  },
+  "hideThreadsButtonDesc": {
+    "message": "Hides the Threads app bouton."
+  },
+  "blockVideos": {
+    "message": "Bloquer les videos"
+  },
+  "blockVideosDesc": {
+    "message": "Bloque le chargement de tout contenu video."
+  },
+  "blockImages": {
+    "message": "Bloquer les images"
+  },
+  "blockImagesDesc": {
+    "message": "Bloque le chargement de tout contenu image."
+  },
+  "generalSection": {
+    "message": "Principal"
+  },
+  "privacySection": {
+    "message": "Confidentialite"
+  },
+  "hideMessagesSeenStatus": {
+    "message": "Masquer message seen status"
+  },
+  "hideMessagesSeenStatusDesc": {
+    "message": "Masque le statut 'vu' dans les messages directs."
+  },
+  "wellbeingReelsStories": {
+    "message": "Reels & stories"
+  },
+  "wellbeingPrivacyReduction": {
+    "message": "Confidentialite & Reduction"
+  },
+  "wellbeingDisplay": {
+    "message": "Affichage"
+  },
+  "appearanceSection": {
+    "message": "Apparence"
+  },
+  "grayscaleMode": {
+    "message": "Mode niveaux de gris"
+  },
+  "grayscaleModeDesc": {
+    "message": "Convertit l'interface Instagram en niveaux de gris."
+  },
+  "grayScaleModeDesc": {
+    "message": "Convertit l'interface Instagram en niveaux de gris."
+  },
+  "squareShape": {
+    "message": "Format carre"
+  },
+  "squareShapeDesc": {
+    "message": "Applique un style carre dans l'interface Instagram, surtout sur les avatars."
+  },
+  "centerFeedLayout": {
+    "message": "Center fil mise en page"
+  },
+  "centerFeedLayoutDesc": {
+    "message": "Keeps the fil centered and pins the right sidebar."
+  },
+  "hideSidebarSuggestions": {
+    "message": "Masquer sidebar suggestions"
+  },
+  "hideSidebarSuggestionsDesc": {
+    "message": "Supprime le bloc de suggestions de la barre laterale droite."
+  },
+  "hideMessagesOverlay": {
+    "message": "Masquer messages overlay"
+  },
+  "hideMessagesOverlayDesc": {
+    "message": "Masque le panneau flottant des messages."
+  },
+  "hideMetaMenuButton": {
+    "message": "Masquer Meta menu bouton"
+  },
+  "hideMetaMenuButtonDesc": {
+    "message": "Masque l'entree 'Aussi de Meta' dans le menu lateral."
+  },
+  "showSidebarAvatarPreview": {
+    "message": "Afficher sidebar avatar preview"
+  },
+  "showSidebarAvatarPreviewDesc": {
+    "message": "Affiche une infobulle avec un avatar plus grand au survol des suggestions."
+  },
+  "hideFloatingRepost": {
+    "message": "Masquer Repost bubble"
+  },
+  "hideFloatingRepostDesc": {
+    "message": "Masquer the floating repost bubble overlay on publications."
+  },
+  "uiTheme": {
+    "message": "Instagram theme"
+  },
+  "uiThemeDesc": {
+    "message": "Force Instagram to use clair, sombre, or system theme preference."
+  },
+  "uiThemeAuto": {
+    "message": "Automatique"
+  },
+  "uiThemeLight": {
+    "message": "clair"
+  },
+  "uiThemeDark": {
+    "message": "sombre"
+  }
 }
