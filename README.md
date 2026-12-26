@@ -1,89 +1,33 @@
 # Instagram Enhancer
 
-Instagram Enhancer is a Manifest V3 extension for Chromium browsers that adds optional quality-of-life controls to Instagram, with a focus on safe defaults and user control.
+<img src=".github/settings.webp" alt="The settings of the extension, on the Download page: switches for the download button on images, videos and stories" width="100%" />
 
-## Highlights
+**[Download](https://github.com/LucasHenriqueDiniz/instagram-enhancer/releases)** · A Chrome extension that gives Instagram on the computer what it does not have, and hides what you do not want to see. Almost everything starts off, so you turn on only what you like.
 
-- Download media buttons (videos, images, stories)
-- Enhanced video controls and media bar toggles
-- Privacy and distraction controls (comments, notes, Reels/Explore, message overlay, and more)
-- UI customization (theme forcing, grayscale, square style, centered feed layout)
-- Built-in export tools for followers/following and comments
-- **Improve performance** mode with message-safe behavior
+- **Download:** a button to save photos, videos and stories, or to open them in a new tab
+- **Video:** a real progress bar, full screen, a volume it remembers, repeat, and pause when you leave the tab
+- **Hide:** ads, suggestions, Reels, Explore, stories, comments, notes, like counts and the message window
+- **Look:** light or dark theme, grayscale, square corners, centered feed
+- **Export:** your followers, who you follow and the comments of a post, to CSV or JSON. It asks before it starts and goes slowly, because Instagram may limit an account that reads too much
 
-## Feature Overview
+It works in Chrome, Edge, Brave and other Chromium browsers. What it does with data is in the [privacy policy](PRIVACY_POLICY.md).
 
-### Download & Media
+## Installing it
 
-- Download buttons for posts and stories
-- Optional "Open in new tab" button
-- Video controls with per-surface media bar toggles (feed, stories, posts)
-- Volume memory, pause-on-blur, and autoloop
+It is not in the Chrome Web Store.
 
-### Privacy & Distraction Controls
+1. Download `load-unpacked.zip` from the [releases](https://github.com/LucasHenriqueDiniz/instagram-enhancer/releases) and extract it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder.
 
-- Hide ads/sponsored content
-- Hide comments, notes, vanity metrics, and seen status
-- Hide Reels/Explore/Stories entries and sidebar sections
-- Hide Meta menu entry and floating repost bubble
-
-### Appearance
-
-- Force Instagram theme (`auto`, `light`, `dark`)
-- Grayscale mode
-- Square visual style
-- Centered feed layout
-- Sidebar avatar preview tooltip
-
-### Performance Mode
-
-- Single toggle: **Improve performance**
-- Uses safe behavior by default
-- Only applies aggressive request blocking when:
-  - message overlay is hidden, and
-  - no Direct page is open
-
-### Export Tools
-
-- Export followers/following
-- Export comments
-- Risk-consent and pacing controls
-- CSV/JSON output actions
-
-## Requirements
-
-- Node.js 18+
-- Chromium-based browser (Chrome, Edge, Brave)
-
-## Local Development
+## Changing it
 
 ```bash
 npm install
 npm run typecheck
-npm run build
+npm run build      # then load this folder in chrome://extensions
 ```
 
-Then load the extension in `chrome://extensions` using **Load unpacked** and select the repository root.
+What changes the page is in `src/content/main.ts`. The switch **Improve performance** blocks requests that Instagram makes in the background, and stops doing it whenever a conversation is open.
 
-## Available Scripts
-
-- `npm run typecheck` - Run TypeScript checks
-- `npm run build` - Build extension bundles into `dist/` and generate `CHANGE_LOG.html`
-- `npm run prepare:local` - Create a `load-unpacked/` folder for quick local loading
-- `npm run package:zip` - Generate release zip artifacts
-
-## Permission Note
-
-- `declarativeNetRequest` is used by **Improve performance** mode to apply request filtering rules with message-safe defaults.
-
-## Project Structure
-
-- `manifest.json`
-- `popup.html`
-- `options.html`
-- `CHANGE_LOG.md`
-- `src/background/service-worker.ts`
-- `src/content/main.ts`
-- `src/popup/popup.ts`
-- `src/options/options.ts`
-- `src/lib/`
+This extension has no connection with Instagram or Meta.
